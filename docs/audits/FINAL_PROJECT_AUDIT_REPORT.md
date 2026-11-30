@@ -1,10 +1,16 @@
 # Math Master — Final Project Audit, Canonical Traceability & Three-Tier Verification Report (Visual Math Explorer 2.0)
 
+> **Current Codebase Reconciliation Notice (Packet B-06):**
+> This report preserves the **historical Phase 1–2 (`BUG-01`–`BUG-85`) `Room v9` (`20` tables, `226/226` tests, `4`-PDF) audit snapshot**. In the current workspace:
+> - **Database:** Room **`v11`** (`22` `@Entity` tables, `MIGRATION_1_2`..`MIGRATION_10_11` including `study_timer_flush_receipts` and `bcs_goal_credit_records`).
+> - **Assets:** Only **3 PDFs** are bundled on disk (`class_6.pdf`, `class_7.pdf`, `class_8.pdf` = `532` PDF pp. / `18,223,280` bytes); **`class_9_10.pdf` is unavailable on disk** and handled via **`A-07` Structured Digital Reader fallback** across all `47` chapters (`B-03` provenance-attributed).
+> - **Modules & Tests:** `16` `SolverTopic`s, `8` `QuizTopic`s, `9` `ExamPresetType`s, `73` Formula Library + `22` Algebra formulas, `5` Visual Explorer sections + `5` Studio Lab cards + `10` 3D solids, `43` test files, and subsequent **Packet A (`A-01`–`A-07`)** & **Packet B (`B-01`–`B-05`)** focused verification (full suite & physical-device GPU testing not run in Packet B; Tier 3 remains `PENDING PHYSICAL HARDWARE`).
+
 **Project**: Math Master — Visual Math Explorer 2.0 (`com.aistudio.applet.ghqqzu`, namespace `com.example`)  
 **Workspace Root**: `/app/applet` (Google AI Studio Cloud Environment)  
 **Target GitHub Repository**: `https://github.com/rocky-ahmed/Math-Master` (`main` branch)  
-**Room Schema Version**: `v9` (`20` `@Entity` tables, non-destructive migrations `MIGRATION_1_2`..`MIGRATION_8_9` under `BUG-10`)  
-**Automated Regression Status**: **`226 / 226` Unit & Robolectric Tests Passing (`0` Failures, `0` Errors, `0` Skipped) across 10 Test Suites**  
+**Historical Snapshot Room Schema**: `v9` (`20` `@Entity` tables; current production schema is **`v11`** / `22` tables)  
+**Historical Snapshot Regression Status**: **`226 / 226` Unit & Robolectric Tests Passing (`0` Failures, `0` Errors, `0` Skipped) across 10 Test Suites** *(at Phase 2/7 snapshot)*  
 **Canonical Defect Register Scope**: **`BUG-01` through `BUG-73` (With Restored Original Definitions for `BUG-40`, `BUG-46`, `BUG-57`, `BUG-65`, `BUG-66`, `BUG-67`, `BUG-72` & `BUG-73`) + `BUG-74` through `BUG-77` (4 Split Canonical IDs) + `BUG-78` through `BUG-85` (Study Timer 2.0 & Application-Wide Forensic Audit Remediation = 85 Total Canonical Defects) + Explicit `UNRESOLVED` Provenance Disclosure (`UNRESOLVED-PROV-01..03`)**
 
 ---

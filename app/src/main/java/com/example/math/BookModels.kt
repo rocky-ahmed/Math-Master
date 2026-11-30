@@ -252,7 +252,9 @@ data class BookFormulaSpec(
     val titleBn: String,
     val expressionBn: String,
     val variablesExplanationBn: String,
-    val exampleApplicationBn: String = ""
+    val exampleApplicationBn: String = "",
+    val printedPageRef: Int? = null,
+    val lessonIdRef: String? = null
 ) {
     val explanationBn: String
         get() = if (exampleApplicationBn.isNotBlank()) {
@@ -260,6 +262,8 @@ data class BookFormulaSpec(
         } else {
             variablesExplanationBn
         }
+
+    val verifiedPrintedPage: Int? get() = printedPageRef?.takeIf { it > 0 }
 }
 
 data class BookWorkedExample(
@@ -269,7 +273,8 @@ data class BookWorkedExample(
     val stepsBn: List<String>,
     val finalAnswerBn: String,
     val conceptNoteBn: String = "",
-    val printedPageRef: Int = 1
+    val printedPageRef: Int = 0,
+    val lessonIdRef: String? = null
 ) {
     constructor(
         id: String,
@@ -285,10 +290,12 @@ data class BookWorkedExample(
         stepsBn = stepsBn,
         finalAnswerBn = finalAnswerBn,
         conceptNoteBn = "",
-        printedPageRef = printedPage
+        printedPageRef = printedPage,
+        lessonIdRef = null
     )
 
     val printedPage: Int get() = printedPageRef
+    val verifiedPrintedPage: Int? get() = printedPageRef.takeIf { it > 0 }
 }
 
 data class BookTheoremOrConstruction(
@@ -299,7 +306,8 @@ data class BookTheoremOrConstruction(
     val givenDataBn: String = "",
     val stepsOrProofBn: List<String> = emptyList(),
     val conclusionBn: String = "",
-    val printedPageRef: Int = 1
+    val printedPageRef: Int = 0,
+    val lessonIdRef: String? = null
 ) {
     constructor(
         id: String,
@@ -316,12 +324,14 @@ data class BookTheoremOrConstruction(
         givenDataBn = "",
         stepsOrProofBn = stepsBn,
         conclusionBn = "",
-        printedPageRef = printedPage
+        printedPageRef = printedPage,
+        lessonIdRef = null
     )
 
     val titleBn: String get() = numberLabelBn
     val stepsBn: List<String> get() = stepsOrProofBn
     val printedPage: Int get() = printedPageRef
+    val verifiedPrintedPage: Int? get() = printedPageRef.takeIf { it > 0 }
 }
 
 data class BookLessonSection(
@@ -593,6 +603,92 @@ data class BookSearchResult(
     val printedPage: Int = 1
 )
 
+enum class BookContentProvenance(
+    val id: String,
+    val labelBn: String
+) {
+    PAGE_PINNED(
+        id = "PAGE_PINNED",
+        labelBn = "এই পৃষ্ঠার মূল বিষয়বস্তু"
+    ),
+    LESSON_REFERENCE(
+        id = "LESSON_REFERENCE",
+        labelBn = "এই পাঠের সহায়ক বিষয়বস্তু"
+    ),
+    CHAPTER_FALLBACK(
+        id = "CHAPTER_FALLBACK",
+        labelBn = "অধ্যায়ভিত্তিক সহায়ক ও পুনরালোচনা"
+    ),
+    UNVERIFIED_SOURCE(
+        id = "UNVERIFIED_SOURCE",
+        labelBn = "উৎস নির্ধারিত নয়"
+    )
+}
+
+enum class BookContentItemKind {
+    FORMULA,
+    WORKED_EXAMPLE,
+    THEOREM_OR_CONSTRUCTION,
+    DEFINITION,
+    RULE,
+    EXERCISE,
+    ANSWER_KEY
+}
+
+data class AttributedBookContent<out T>(
+    val item: T,
+    val provenance: BookContentProvenance,
+    val sourcePrintedPage: Int? = null,
+    val sourceLessonId: String? = null,
+    val sourceLessonCodeBn: String? = null,
+    val sourceChapterNumber: Int? = null
+) {
+    fun headingLabelBn(kind: BookContentItemKind): String = when (kind) {
+        BookContentItemKind.FORMULA -> when (provenance) {
+            BookContentProvenance.PAGE_PINNED -> "এই পৃষ্ঠার সূত্র"
+            BookContentProvenance.LESSON_REFERENCE -> "এই পাঠের সহায়ক সূত্র"
+            BookContentProvenance.CHAPTER_FALLBACK -> "অধ্যায়ভিত্তিক সূত্রাবলি"
+            BookContentProvenance.UNVERIFIED_SOURCE -> "অতিরিক্ত গাণিতিক সূত্র"
+        }
+        BookContentItemKind.WORKED_EXAMPLE -> when (provenance) {
+            BookContentProvenance.PAGE_PINNED -> "এই পৃষ্ঠার উদাহরণ"
+            BookContentProvenance.LESSON_REFERENCE -> "পাঠভিত্তিক উদাহরণ"
+            BookContentProvenance.CHAPTER_FALLBACK -> "অধ্যায়ের সহায়ক উদাহরণ"
+            BookContentProvenance.UNVERIFIED_SOURCE -> "অতিরিক্ত সমাধানকৃত উদাহরণ"
+        }
+        BookContentItemKind.THEOREM_OR_CONSTRUCTION -> when (provenance) {
+            BookContentProvenance.PAGE_PINNED -> "এই পৃষ্ঠার উপপাদ্য"
+            BookContentProvenance.LESSON_REFERENCE -> "পাঠের উপপাদ্য ও নির্মাণ"
+            BookContentProvenance.CHAPTER_FALLBACK -> "অধ্যায়ভিত্তিক পুনরালোচনা"
+            BookContentProvenance.UNVERIFIED_SOURCE -> "অতিরিক্ত উপপাদ্য ও নির্মাণ"
+        }
+        BookContentItemKind.DEFINITION -> when (provenance) {
+            BookContentProvenance.PAGE_PINNED -> "এই পৃষ্ঠার সংজ্ঞা ও তথ্য"
+            BookContentProvenance.LESSON_REFERENCE -> "এই পাঠের মূল ধারণা"
+            BookContentProvenance.CHAPTER_FALLBACK -> "অধ্যায়ের সারসংক্ষেপ"
+            BookContentProvenance.UNVERIFIED_SOURCE -> "অতিরিক্ত ধারণা"
+        }
+        BookContentItemKind.RULE -> when (provenance) {
+            BookContentProvenance.PAGE_PINNED -> "এই পৃষ্ঠার সমাধান নিয়ম"
+            BookContentProvenance.LESSON_REFERENCE -> "পাঠের সমাধান কৌশল"
+            BookContentProvenance.CHAPTER_FALLBACK -> "অধ্যায়ভিত্তিক সমাধানের নিয়ম"
+            BookContentProvenance.UNVERIFIED_SOURCE -> "অতিরিক্ত সমাধান কৌশল"
+        }
+        BookContentItemKind.EXERCISE -> when (provenance) {
+            BookContentProvenance.PAGE_PINNED -> "এই পৃষ্ঠার অনুশীলনী"
+            BookContentProvenance.LESSON_REFERENCE -> "এই পাঠের অনুশীলনী কৌশল"
+            BookContentProvenance.CHAPTER_FALLBACK -> "অধ্যায়ের অনুশীলনী নির্দেশিকা"
+            BookContentProvenance.UNVERIFIED_SOURCE -> "অতিরিক্ত অনুশীলনী"
+        }
+        BookContentItemKind.ANSWER_KEY -> when (provenance) {
+            BookContentProvenance.PAGE_PINNED -> "এই পৃষ্ঠার উত্তরমালা"
+            BookContentProvenance.LESSON_REFERENCE -> "পাঠের উত্তর নির্দেশিকা"
+            BookContentProvenance.CHAPTER_FALLBACK -> "অধ্যায়ের উত্তরমালা ও দ্রুত মিলকরণ"
+            BookContentProvenance.UNVERIFIED_SOURCE -> "অতিরিক্ত উত্তর নির্দেশিকা"
+        }
+    }
+}
+
 data class StructuredTextbookPageContent(
     val bookId: BookId,
     val printedPage: Int,
@@ -606,5 +702,39 @@ data class StructuredTextbookPageContent(
     val exerciseSummaryBn: List<String>,
     val theoremsOnPage: List<BookTheoremOrConstruction> = emptyList(),
     val rulesOnPageBn: List<String> = emptyList(),
-    val answerKeyOnPageBn: List<String> = emptyList()
+    val answerKeyOnPageBn: List<String> = emptyList(),
+    val attributedFormulas: List<AttributedBookContent<BookFormulaSpec>> = formulasOnPage.map {
+        AttributedBookContent(
+            item = it,
+            provenance = BookContentProvenance.UNVERIFIED_SOURCE,
+            sourcePrintedPage = it.verifiedPrintedPage,
+            sourceLessonId = it.lessonIdRef,
+            sourceChapterNumber = chapterNumber
+        )
+    },
+    val attributedWorkedExamples: List<AttributedBookContent<BookWorkedExample>> = workedExamplesOnPage.map {
+        AttributedBookContent(
+            item = it,
+            provenance = BookContentProvenance.UNVERIFIED_SOURCE,
+            sourcePrintedPage = it.verifiedPrintedPage,
+            sourceLessonId = it.lessonIdRef,
+            sourceChapterNumber = chapterNumber
+        )
+    },
+    val attributedTheorems: List<AttributedBookContent<BookTheoremOrConstruction>> = theoremsOnPage.map {
+        AttributedBookContent(
+            item = it,
+            provenance = BookContentProvenance.UNVERIFIED_SOURCE,
+            sourcePrintedPage = it.verifiedPrintedPage,
+            sourceLessonId = it.lessonIdRef,
+            sourceChapterNumber = chapterNumber
+        )
+    },
+    val attributedKeyDefinitions: List<AttributedBookContent<String>> = emptyList(),
+    val attributedRules: List<AttributedBookContent<String>> = emptyList(),
+    val attributedExercises: List<AttributedBookContent<String>> = emptyList(),
+    val attributedAnswerKeys: List<AttributedBookContent<String>> = emptyList(),
+    val activeLessonId: String? = null,
+    val activeLessonCodeBn: String? = null,
+    val activeLessonTitleBn: String? = null
 )

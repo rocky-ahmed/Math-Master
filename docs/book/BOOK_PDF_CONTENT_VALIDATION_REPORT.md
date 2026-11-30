@@ -1,12 +1,17 @@
 # Math Master — NCTB Book & PDF Content Validation Report
 
+> **Current Asset & Database Notice (Packet A-07 / Packet B-03 / Packet B-06 Reconciliation):**
+> - **Currently Bundled PDFs (`app/src/main/assets/books/`):** **`3` offline PDF files** on disk (`class_6.pdf`, `class_7.pdf`, `class_8.pdf`), totaling **`532` PDF pages (`517` printed pages)** and **`18,223,280` bytes (`17.38 MiB`)**.
+> - **Class 9–10 PDF (`class_9_10.pdf`):** **NOT PRESENT / UNAVAILABLE ON DISK** in the current workspace. `BookModels.kt` retains the `362` PDF / `357` printed page chapter mapping for `BookCurriculumClass910.kt` (`17` chapters), and **`A-07`** safely disables PDF canvas rendering for Class 9–10 in favor of the **Structured Digital Textbook Reader fallback** (`B-03` provenance-attributed).
+> - *Historical Snapshot Note:* Section 2 preserves the earlier 4-PDF digest table (`31,193,087` bytes / `894` pages) for historical comparison.
+
 ## 1. Executive Summary
 - **Bundled Asset Directory:** `app/src/main/assets/books/`
-- **Total Bundled NCTB Textbooks:** **4 complete offline PDF textbooks** (`class_6.pdf`, `class_7.pdf`, `class_8.pdf`, `class_9_10.pdf`)
-- **Total Verified PDF Pages:** **894 pages** (`161 + 181 + 190 + 362`)
-- **Total Curriculum Chapters:** **47 chapters** (`8 + 11 + 11 + 17`)
-- **Total Bundled PDF Asset Size:** **`31,193,087` bytes (`29.75 MiB`)**
-- **Native Renderer:** `android.graphics.pdf.PdfRenderer` with LruCache bitmap caching, mutex-serialized background rendering (`Dispatchers.IO`), pinch-to-zoom (`1.0x`–`3.0x`), and printed-to-PDF page offset conversion (`+5`).
+- **Currently Bundled NCTB PDFs on Disk:** **3 offline PDF textbooks** (`class_6.pdf`, `class_7.pdf`, `class_8.pdf`; `class_9_10.pdf` is unavailable on disk and served via **`A-07` Structured Digital Reader fallback**)
+- **Current On-Disk PDF Pages / Model Page Span:** **`532` on-disk PDF pages** (`161 + 181 + 190`); `894` total modeled page span across all 4 classes (`+ 362` Class 9–10 structured fallback)
+- **Total Structured Curriculum Chapters:** **47 chapters** (`8 + 11 + 11 + 17`) across all 4 NCTB books
+- **Current On-Disk PDF Payload Size:** **`18,223,280` bytes (`17.38 MiB`)** *(historical 4-PDF table below lists `31,193,087` bytes including historical `class_9_10.pdf`)*
+- **Native Renderer & Provenance:** `android.graphics.pdf.PdfRenderer` (for bundled Classes 6–8) with `BookPdfRenderCache` (`LruCache(12)`, `Mutex`, `RGB_565`), `1.0x`–`3.0x` zoom, printed-to-PDF `+5` offset, plus `B-03` item-level `BookContentProvenance` in Structured Reader mode.
 
 ---
 
@@ -48,4 +53,4 @@
 
 1. **Printed <-> PDF Page Mapping:** `BookId.printedToPdfPage(printedPage)` and `BookId.pdfToPrintedPage(pdfPage)` clamp cleanly to `[1, totalPdfPages]` and `[1, totalPrintedPages]`.
 2. **12 Interactive Math Labs (`BookInteractiveLabType`):** All 12 labs (`NUMBER_SYSTEM_EXPLORER`, `FRACTION_AND_RATIO_LAB`, `PROFIT_LOSS_PERCENTAGE_CALC`, `PATTERN_AND_SEQUENCE_LAB`, `ALGEBRA_INTERACTIVE_LAB`, `EQUATION_SOLVER_VISUALIZER`, `GEOMETRY_INTERACTIVE_LAB`, `PYTHAGORAS_THEOREM_VISUALIZER`, `TRIGONOMETRY_HEIGHT_DISTANCE_LAB`, `MENSURATION_CALCULATOR`, `DATA_AND_STATISTICS_LAB`, `SET_AND_FUNCTION_VISUALIZER`) are wired and verified.
-3. **Reading State & Notes Persistence:** `book_reading_state`, `book_lesson_progress`, `book_notes`, `book_mistakes`, and `book_spaced_revision` persist across restarts in Room v9.
+3. **Reading State & Notes Persistence:** `book_reading_state`, `book_lesson_progress`, `book_notes`, `book_mistakes`, and `book_spaced_revision` persist across restarts in Room (`v9` baseline tables preserved in current Room **`v11`** schema).

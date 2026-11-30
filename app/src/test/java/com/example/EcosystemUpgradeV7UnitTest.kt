@@ -1,6 +1,12 @@
 package com.example
 
 import android.app.Application
+import android.os.Looper
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
@@ -15,12 +21,14 @@ import com.example.math.BcsSyllabusUnit
 import com.example.math.BookCurriculumRepository
 import com.example.math.BookId
 import com.example.math.CurriculumTrack
+import com.example.math.DefaultMonotonicClock
 import com.example.math.FormulaInteractiveEngine
 import com.example.math.FormulaLibraryProvider
 import com.example.math.MathProblemSolverEngine
 import com.example.math.MentalMathCategory
 import com.example.math.MentalMathDifficulty
 import com.example.math.MentalMathGenerator
+import com.example.math.MonotonicClock
 import com.example.math.MultiplicationProvider
 import com.example.math.NumberSystemProvider
 import com.example.math.PracticeLabGenerator
@@ -37,23 +45,145 @@ import com.example.ui.MathViewModel
 import com.example.ui.Screen
 import com.example.ui.customization.SectionKey
 import com.example.ui.screens.HomeScreenDefaults
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import java.io.File
 import java.math.BigInteger
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class EcosystemUpgradeV7UnitTest {
+
+    private var trackedViewModelStore: ViewModelStore? = null
+    private val trackedViewModels = mutableListOf<MathViewModel>()
+
+    @Before
+    fun setUpTestIsolation() {
+        trackedViewModels.clear()
+        trackedViewModelStore = null
+        drainMainLooperBounded(timeoutMs = 2_000L)
+    }
+
+    @After
+    fun tearDownTestIsolation() {
+        val cleanupTimeoutMs = 10_000L
+        try {
+            if (trackedViewModels.isNotEmpty()) {
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                val scopeJobs = trackedViewModels.mapNotNull { it.viewModelScope.coroutineContext[Job] }
+                trackedViewModelStore?.clear()
+                val deadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(cleanupTimeoutMs)
+                while (scopeJobs.any { !it.isCompleted }) {
+                    Shadows.shadowOf(Looper.getMainLooper()).idle()
+                    if (scopeJobs.all { it.isCompleted }) break
+                    if (System.nanoTime() > deadlineNs) {
+                        val activeCount = scopeJobs.count { !it.isCompleted }
+                        throw AssertionError(
+                            "Timed out after ${cleanupTimeoutMs}ms waiting for $activeCount tracked MathViewModel viewModelScope job(s) to finish cancellation"
+                        )
+                    }
+                    Thread.sleep(10)
+                }
+            }
+            drainMainLooperBounded(timeoutMs = 2_000L)
+        } finally {
+            trackedViewModels.clear()
+            trackedViewModelStore = null
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    private fun createTrackedViewModel(
+        app: Application,
+        clock: MonotonicClock = DefaultMonotonicClock(),
+        savedStateHandle: SavedStateHandle = SavedStateHandle()
+    ): MathViewModel {
+        val store = trackedViewModelStore ?: ViewModelStore().also { trackedViewModelStore = it }
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return MathViewModel(
+                    application = app,
+                    clock = clock,
+                    savedStateHandle = savedStateHandle
+                ) as T
+            }
+        }
+        val key = "tracked_math_vm_${trackedViewModels.size}"
+        val vm = ViewModelProvider(store, factory)[key, MathViewModel::class.java]
+        trackedViewModels.add(vm)
+        return vm
+    }
+
+    private fun drainMainLooperBounded(timeoutMs: Long = 2_000L) {
+        val mainShadow = Shadows.shadowOf(Looper.getMainLooper())
+        val deadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        repeat(10) {
+            mainShadow.idle()
+            if (System.nanoTime() > deadlineNs) return
+        }
+    }
+
+    private fun runSuspendTestPumpingMainLooper(
+        timeoutMs: Long = 20_000L,
+        testName: String = "suspend test",
+        block: suspend CoroutineScope.() -> Unit
+    ) {
+        val failure = AtomicReference<Throwable?>(null)
+        val supervisor = SupervisorJob()
+        val scope = CoroutineScope(supervisor + Dispatchers.IO)
+        val job = scope.launch {
+            try {
+                block()
+            } catch (t: Throwable) {
+                failure.set(t)
+            }
+        }
+        val deadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        try {
+            while (!job.isCompleted) {
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                if (job.isCompleted) break
+                if (System.nanoTime() > deadlineNs) {
+                    job.cancel(
+                        CancellationException("$testName timed out after ${timeoutMs}ms while pumping Robolectric Main Looper")
+                    )
+                    val cancelDeadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(2_000L)
+                    while (!job.isCompleted && System.nanoTime() < cancelDeadlineNs) {
+                        Shadows.shadowOf(Looper.getMainLooper()).idle()
+                        Thread.sleep(10)
+                    }
+                    throw AssertionError("$testName timed out after ${timeoutMs}ms waiting for completion")
+                }
+                Thread.sleep(10)
+            }
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        } finally {
+            supervisor.cancel()
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+        failure.get()?.let { throw it }
+    }
 
     // =========================================================================
     // 1. PROTECTED MODULES 01–04 INTEGRITY & REGRESSION VERIFICATION
@@ -482,7 +612,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun module09To14_solverVisualQuizzesDashboardBcsAndBook_verifyEndToEndIntegration() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // Module 09: Problem Solver arithmetic & simultaneous linear integration
         assertEquals(16, SolverTopic.entries.size)
@@ -519,7 +649,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun auditDefectFixes_numericalKeypadScoring_fullExamTypedPersistence_bcsImmediateFeedback_andPdfResolver() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // 1. BUG-01: Numerical keypad wrong answers (-2 sentinel) must be counted as wrong (not unanswered) with negative marking
         vm.startQuiz(
@@ -603,12 +733,54 @@ class EcosystemUpgradeV7UnitTest {
         assertEquals(com.example.math.QuizMode.PRACTICE, bcsPracticeSession.mode)
         assertEquals(BcsExamProfile.BCS_51ST_SPECIAL.id, bcsPracticeSession.examProfileId)
 
-        // 5. Module 14 offline PDF resolver works with bundled NCTB PDFs
-        for (bookId in BookId.entries) {
+        // 5. Module 14 offline PDF resolver works with bundled NCTB PDFs (Classes 6, 7, 8)
+        //    while Class 9-10 safely uses A-07 Structured Digital Reader fallback (17 chapters)
+        for (bookId in listOf(BookId.CLASS_6, BookId.CLASS_7, BookId.CLASS_8)) {
             val pdfFile = com.example.ui.screens.resolveOfflinePdfFile(app, bookId)
             assertNotNull("Offline PDF file for ${bookId.id} must resolve on device", pdfFile)
             assertTrue("Offline PDF file for ${bookId.id} must exist and be >= 4KB", pdfFile!!.exists() && pdfFile.length() >= 4_096L)
+            assertTrue(com.example.ui.screens.isOfflinePdfAssetAvailable(app, bookId))
+            val status = com.example.ui.screens.getBookPdfAvailabilityStatus(app, bookId)
+            assertTrue(status.isOfflinePdfAvailable)
+            assertTrue(status.isStructuredContentAvailable)
+            assertNull(status.fallbackExplanationBn)
         }
+
+        val class910Id = BookId.CLASS_9_10
+        assertFalse(
+            "class_9_10.pdf must not exist at app/src/main/assets/${class910Id.assetFileName}",
+            File("app/src/main/assets/${class910Id.assetFileName}").exists()
+        )
+        assertFalse(
+            "class_9_10.pdf must not exist at ../app/src/main/assets/${class910Id.assetFileName}",
+            File("../app/src/main/assets/${class910Id.assetFileName}").exists()
+        )
+        assertNull(
+            "resolveOfflinePdfFile must safely return null when class_9_10.pdf is absent",
+            com.example.ui.screens.resolveOfflinePdfFile(app, class910Id)
+        )
+        assertFalse(
+            "isOfflinePdfAssetAvailable must be false when class_9_10.pdf is absent",
+            com.example.ui.screens.isOfflinePdfAssetAvailable(app, class910Id)
+        )
+        val class910Status = com.example.ui.screens.getBookPdfAvailabilityStatus(app, class910Id)
+        assertFalse(class910Status.isOfflinePdfAvailable)
+        assertTrue(class910Status.isStructuredContentAvailable)
+        assertEquals(17, class910Status.totalChaptersCount)
+        assertEquals(17, BookCurriculumRepository.getChapters(class910Id).size)
+        assertNotNull(class910Status.fallbackExplanationBn)
+        assertTrue(class910Status.fallbackExplanationBn!!.isNotBlank())
+        val class910RenderResult = com.example.ui.screens.renderPdfPageWithAutoRecovery(
+            context = app,
+            bookId = class910Id,
+            printedPage = 1,
+            scale = 1.0f,
+            cacheKey = "audit_defect_class_9_10_missing_pdf"
+        )
+        assertTrue(
+            "renderPdfPageWithAutoRecovery must return controlled failure instead of crashing when Class 9-10 PDF is absent",
+            class910RenderResult.isFailure
+        )
     }
 
     // =========================================================================
@@ -617,7 +789,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun releaseCandidate_phaseB_examEngineAndBcsAttribution(): Unit = runBlocking {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // A. Numerical keypad full matrix: correct, wrong distractor match, wrong non-distractor (-2),
         // change answer, clear answer, unanswered, palette jump, DB resume & result review
@@ -874,14 +1046,57 @@ class EcosystemUpgradeV7UnitTest {
             assertEquals("BookId.totalPdfPages must match expected page count for ${bookId.id}", expectedPdfPages, bookId.totalPdfPages)
             totalPagesAcrossBooks += bookId.totalPdfPages
 
-            val pdfFile = com.example.ui.screens.resolveOfflinePdfFile(app, bookId)
-            assertNotNull("Packaged PDF file must exist for ${bookId.id}", pdfFile)
-            assertTrue("Packaged PDF file must be > 5MB for ${bookId.id}", pdfFile!!.length() > 5_000_000L)
+            if (bookId == BookId.CLASS_9_10) {
+                assertFalse(
+                    "class_9_10.pdf must not exist at app/src/main/assets/${bookId.assetFileName}",
+                    File("app/src/main/assets/${bookId.assetFileName}").exists()
+                )
+                assertFalse(
+                    "class_9_10.pdf must not exist at ../app/src/main/assets/${bookId.assetFileName}",
+                    File("../app/src/main/assets/${bookId.assetFileName}").exists()
+                )
+                assertNull(
+                    "resolveOfflinePdfFile must return null when ${bookId.assetFileName} is absent",
+                    com.example.ui.screens.resolveOfflinePdfFile(app, bookId)
+                )
+                assertFalse(
+                    "isOfflinePdfAssetAvailable must be false when ${bookId.assetFileName} is absent",
+                    com.example.ui.screens.isOfflinePdfAssetAvailable(app, bookId)
+                )
+                val status = com.example.ui.screens.getBookPdfAvailabilityStatus(app, bookId)
+                assertFalse(status.isOfflinePdfAvailable)
+                assertTrue(status.isStructuredContentAvailable)
+                assertEquals(17, status.totalChaptersCount)
+                assertEquals(17, BookCurriculumRepository.getChapters(bookId).size)
+                assertNotNull(status.fallbackExplanationBn)
+                assertTrue(status.fallbackExplanationBn!!.isNotBlank())
+                val renderResult = com.example.ui.screens.renderPdfPageWithAutoRecovery(
+                    context = app,
+                    bookId = bookId,
+                    printedPage = 1,
+                    scale = 1.0f,
+                    cacheKey = "release_candidate_class_9_10_missing_pdf"
+                )
+                assertTrue(
+                    "renderPdfPageWithAutoRecovery must fail safely without crashing when Class 9-10 PDF is absent",
+                    renderResult.isFailure
+                )
+            } else {
+                val pdfFile = com.example.ui.screens.resolveOfflinePdfFile(app, bookId)
+                assertNotNull("Packaged PDF file must exist for ${bookId.id}", pdfFile)
+                assertTrue("Packaged PDF file must exist on disk for ${bookId.id}", pdfFile!!.exists())
+                assertTrue("Packaged PDF file must be > 5MB for ${bookId.id}", pdfFile.length() > 5_000_000L)
+                assertTrue(com.example.ui.screens.isOfflinePdfAssetAvailable(app, bookId))
+                val status = com.example.ui.screens.getBookPdfAvailabilityStatus(app, bookId)
+                assertTrue(status.isOfflinePdfAvailable)
+                assertTrue(status.isStructuredContentAvailable)
+                assertNull(status.fallbackExplanationBn)
 
-            // Verify PDF binary header and structural page count in the PDF stream
-            val rawBytes = pdfFile.readBytes()
-            val header = String(rawBytes, 0, 8, Charsets.US_ASCII)
-            assertTrue("PDF header must start with %PDF-", header.startsWith("%PDF-"))
+                // Verify PDF binary header and structural page count in the PDF stream
+                val rawBytes = pdfFile.readBytes()
+                val header = String(rawBytes, 0, 8, Charsets.US_ASCII)
+                assertTrue("PDF header must start with %PDF-", header.startsWith("%PDF-"))
+            }
 
             // Verify all chapters for this book
             val chapters = BookCurriculumRepository.getChapters(bookId)
@@ -925,7 +1140,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun auditRegression_bug14_untimedPracticeAndNonTimedQuizTrackElapsedTimeWithoutAutoSubmit() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // 1. Non-timed QuizMode (TOPIC, PRACTICE, MIXED) must NOT auto-finish when tickQuizTimer() runs
         for (nonTimedMode in listOf(
@@ -995,7 +1210,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun auditRegression_bug15_reviewIncorrectExcludesUnansweredQuestions() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         vm.startConfiguredExam(
             com.example.math.ExamConfig(
@@ -1084,7 +1299,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun auditRegression_bug17_numberSystemPracticeSupportsAllThreeInputFormatsAndKeypadValidation() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // 1. TRUE_FALSE format
         vm.startNumberSystemPractice(
@@ -1144,7 +1359,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun auditRegression_bug19_and_bug20_formulaLibraryBookmarkDeepLinkAndBcsRawTopicDeduplication() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // BUG-19: openLibraryFormulaFromBookmark sets selectedLibraryFormulaId and navigates to FormulaLibrary
         val targetFormula = FormulaLibraryProvider.allFormulas.first()
@@ -1180,47 +1395,51 @@ class EcosystemUpgradeV7UnitTest {
     }
 
     @Test
-    fun auditRegression_bug21_bcsMultiProfileMistakeResolutionAndDeletion() = kotlinx.coroutines.runBlocking {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val db = androidx.room.Room.inMemoryDatabaseBuilder(app, com.example.data.db.MathDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
-        try {
-            val repo = com.example.data.repository.MathRepository(db.mathDao())
-            val specialProfileId = BcsExamProfile.BCS_51ST_SPECIAL.id
+    fun auditRegression_bug21_bcsMultiProfileMistakeResolutionAndDeletion() =
+        runSuspendTestPumpingMainLooper(
+            timeoutMs = 20_000L,
+            testName = "auditRegression_bug21_bcsMultiProfileMistakeResolutionAndDeletion"
+        ) {
+            val app = ApplicationProvider.getApplicationContext<Application>()
+            val db = androidx.room.Room.inMemoryDatabaseBuilder(app, com.example.data.db.MathDatabase::class.java)
+                .allowMainThreadQueries()
+                .build()
+            try {
+                val repo = com.example.data.repository.MathRepository(db.mathDao())
+                val specialProfileId = BcsExamProfile.BCS_51ST_SPECIAL.id
 
-            // Record a mistake under a non-default BCS profile (stored as "BCS_51ST_SPECIAL_2026::bcs_q_99")
-            repo.recordBcsMistake(
-                questionId = "bcs_q_99",
-                subjectTrack = "MATH_REASONING",
-                topicId = "UNIT_1_ARITHMETIC",
-                questionPromptBn = "৫১তম বিশেষ বিসিএস অনুশীলন প্রশ্ন",
-                wrongAnswerBn = "১০",
-                correctAnswerBn = "২০",
-                explanationBn = "ব্যাখ্যা",
-                examProfileId = specialProfileId
-            )
-            val scopedRecord = db.mathDao().getBcsMistakeById("$specialProfileId::bcs_q_99")
-            assertNotNull("Scoped mistake must be persisted under profile key", scopedRecord)
-            assertFalse(scopedRecord!!.isResolved)
-            assertFalse("Non-default profile mistake must not belong to default profile", scopedRecord.belongsToProfile(BcsExamProfile.BCS_50TH_PRELIM.id))
-            assertTrue("Non-default profile mistake must belong to its own profile", scopedRecord.belongsToProfile(specialProfileId))
+                // Record a mistake under a non-default BCS profile (stored as "BCS_51ST_SPECIAL_2026::bcs_q_99")
+                repo.recordBcsMistake(
+                    questionId = "bcs_q_99",
+                    subjectTrack = "MATH_REASONING",
+                    topicId = "UNIT_1_ARITHMETIC",
+                    questionPromptBn = "৫১তম বিশেষ বিসিএস অনুশীলন প্রশ্ন",
+                    wrongAnswerBn = "১০",
+                    correctAnswerBn = "২০",
+                    explanationBn = "ব্যাখ্যা",
+                    examProfileId = specialProfileId
+                )
+                val scopedRecord = db.mathDao().getBcsMistakeById("$specialProfileId::bcs_q_99")
+                assertNotNull("Scoped mistake must be persisted under profile key", scopedRecord)
+                assertFalse(scopedRecord!!.isResolved)
+                assertFalse("Non-default profile mistake must not belong to default profile", scopedRecord.belongsToProfile(BcsExamProfile.BCS_50TH_PRELIM.id))
+                assertTrue("Non-default profile mistake must belong to its own profile", scopedRecord.belongsToProfile(specialProfileId))
 
-            // Resolve using raw questionId + examProfileId (BUG-21 fix)
-            repo.markBcsMistakeResolved(questionId = "bcs_q_99", examProfileId = specialProfileId)
-            val resolvedRecord = db.mathDao().getBcsMistakeById("$specialProfileId::bcs_q_99")
-            assertNotNull(resolvedRecord)
-            assertTrue("Mistake must be marked resolved when called with raw questionId and profileId", resolvedRecord!!.isResolved)
-            assertEquals(1, resolvedRecord.retrySuccessCount)
+                // Resolve using raw questionId + examProfileId (BUG-21 fix)
+                repo.markBcsMistakeResolved(questionId = "bcs_q_99", examProfileId = specialProfileId)
+                val resolvedRecord = db.mathDao().getBcsMistakeById("$specialProfileId::bcs_q_99")
+                assertNotNull(resolvedRecord)
+                assertTrue("Mistake must be marked resolved when called with raw questionId and profileId", resolvedRecord!!.isResolved)
+                assertEquals(1, resolvedRecord.retrySuccessCount)
 
-            // Delete using raw questionId + examProfileId (BUG-21 fix)
-            repo.deleteBcsMistake(questionId = "bcs_q_99", examProfileId = specialProfileId)
-            val afterDelete = db.mathDao().getBcsMistakeById("$specialProfileId::bcs_q_99")
-            org.junit.Assert.assertNull("Scoped mistake must be deleted when called with raw questionId and profileId", afterDelete)
-        } finally {
-            db.close()
+                // Delete using raw questionId + examProfileId (BUG-21 fix)
+                repo.deleteBcsMistake(questionId = "bcs_q_99", examProfileId = specialProfileId)
+                val afterDelete = db.mathDao().getBcsMistakeById("$specialProfileId::bcs_q_99")
+                org.junit.Assert.assertNull("Scoped mistake must be deleted when called with raw questionId and profileId", afterDelete)
+            } finally {
+                db.close()
+            }
         }
-    }
 
     @Test
     fun auditRegression_phaseF_roomDatabaseV9All20EntityTablesVerified() {
@@ -1273,7 +1492,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun auditRegression_bug22_bookPracticeBidirectionalNavigationPreservesStateAndPreventsScoreDoubleCounting() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         vm.startBookPractice(
             bookId = BookId.CLASS_6,
@@ -1401,7 +1620,7 @@ class EcosystemUpgradeV7UnitTest {
 
         // BUG-23: NumberSystemPracticeState tracks consecutive streak and highestStreak accurately
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
         vm.startNumberSystemPractice(
             topic = com.example.math.NumberSystemTopic.ALL,
             difficulty = com.example.math.NumberSystemDifficulty.EASY,
@@ -1546,7 +1765,7 @@ class EcosystemUpgradeV7UnitTest {
         val fakeClock = object : com.example.math.MonotonicClock {
             override fun elapsedRealtime(): Long = fakeElapsedMs
         }
-        val vm = MathViewModel(app, fakeClock)
+        val vm = createTrackedViewModel(app, clock = fakeClock)
 
         // BUG-33: Start a non-full-exam TIMED quiz, select an option on Q0 without clicking submit, jump to Q1, then return to Q0
         vm.startQuiz(
@@ -1635,7 +1854,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun bug36_homeScreenScrollPositionAndOffsetRestoredAfterModuleNavigationDisposal() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // 1. Fresh launch starts at (0, 0)
         assertEquals(0, vm.homeScrollPosition.value.firstVisibleItemIndex)
@@ -1828,7 +2047,7 @@ class EcosystemUpgradeV7UnitTest {
     @Test
     fun adversarialAudit_bug49AndBug52_timerResumeUnder30SecondsAndNumericalSelectionIsolation() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val vm = MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // BUG-52: Start a NUMERICAL quiz and submit an answer whose text matches one of the underlying options
         vm.startQuiz(

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.HomeNavigationAndOrderingUnitTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-29T09:58:47.697Z" hostname="localhost" time="7.46">
+  <properties/>
+  <testcase name="testAllFourteenHomeModulesHaveUniqueIconsAndValidMappings" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.037"/>
+  <testcase name="testStudyTimer20BackgroundForegroundAndBug40Bug74AnalyticsPreservation" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.043"/>
+  <testcase name="testSingleBookEntryAtPosition14AndNoDuplicateBookCards" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.034"/>
+  <testcase name="testCanonicalHomeModulesOrderingPlacingBookLast" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.032"/>
+  <testcase name="testHomeScreenScrollPositionPreservedAcrossAllModuleNavigationScenarios" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.032"/>
+  <testcase name="testStudyTimer20StateMachinePauseResetFinishDisableAndSingleCoroutineInvariants" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.065"/>
+  <testcase name="testBookHubNavigationAndBackstackDeduplication" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.034"/>
+  <testcase name="testStudyTimer20CriticalAnalyticsBoundaryDurationsAndMultiSessionAggregation" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.083"/>
+  <testcase name="testHomeScreenLiveComposeCompositionDisposalAndExactScrollRestoration" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.237"/>
+  <testcase name="testStudyTimer20DefaultOffIgnoresLegacyPersistedFlagsAndClosedAppDowntime" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.044"/>
+  <testcase name="testBottomNavigationRetainsExactlyFiveCoreDestinationsExcludingBook" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.033"/>
+  <testcase name="testSectionKeyIntegrity" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.028"/>
+  <testcase name="testPersistentStudySessionTimerLifecycleAndHomePersistence" classname="com.example.HomeNavigationAndOrderingUnitTest" time="0.041"/>
+  <testcase name="testStudyTimer20CompactOffStateUiAndExpandCollapseBehavior" classname="com.example.HomeNavigationAndOrderingUnitTest" time="6.619"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

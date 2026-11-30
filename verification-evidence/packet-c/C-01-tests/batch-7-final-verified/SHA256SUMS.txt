@@ -1,0 +1,2 @@
+27c9a259770620bc55558444d4cb12bc34a0abe2dc9d53579d539c0dc915ecc2  TEST-com.example.ExampleRobolectricTest.xml
+6ae3f00afe8c91a4260000547f77295a268fcdbe0a45adcabf965644d634ec98  gradle-console.log

@@ -1,17 +1,21 @@
-# Math Master — Final Release Candidate & Signed APK Verification Report
+# Math Master — Final Release Candidate & Signed APK Verification Report *(Historical Pre-v11 Release Snapshot)*
 
-## 1. Executive Summary & Release Status
+> **Current Workspace State Notice (Packet B-06 Reconciliation):**
+> - Sections 1–3 below record a **historical pre-`v11` release build (`Room v10`, `21` entities, `245/245` tests, `4` bundled PDFs, and historical APK copies)**.
+> - **Current Codebase State:** **Room `v11`** (`22` `@Entity` tables, `10` migrations `MIGRATION_1_2`..`MIGRATION_10_11`), **Packet A (`A-01`–`A-07`) CLOSED**, **Packet B (`B-01`–`B-05`) implemented & focused-verified** (`B-06` doc audit in progress), **only `3` PDFs on disk** under `app/src/main/assets/books/` (`class_6.pdf`, `class_7.pdf`, `class_8.pdf` = `532` PDF pp. / `18,223,280` bytes; **`class_9_10.pdf` unavailable on disk** with **`A-07` Structured Digital Reader fallback**), and **`RELEASE_APK/` currently contains only `SHA256SUMS.txt`** (no `.apk` binaries on disk). Full-project test execution and physical-device/GPU validation have not been run in Packet B.
 
-| Gate / Deliverable | Status | Verified Evidence |
+## 1. Historical Release Summary (`BUG-01`..`BUG-93` Snapshot)
+
+| Gate / Deliverable | Historical Snapshot Status | Historical Evidence *(Superseded by v11 / Packet A & B; see Notice above)* |
 |---|---|---|
-| **Engineering Audit (Phase A–I)** | **PASS** | All 14 modules, 31 screens, mathematical engines, 6 BCS profiles, 4 NCTB PDFs (894 pages), and Room v10 schema (**21 `@Entity` tables**) audited end-to-end |
-| **Root-Cause Bug Fixing (`BUG-01`..`BUG-93`)** | **PASS** | All defects resolved at their root causes in Kotlin source code |
-| **Automated Regression Suite (Phase J)** | **PASS (`245 / 245`)** | `gradle :app:testDebugUnitTest` — **245 tests executed, 245 passed, 0 failed, 0 errors, 0 skipped** |
-| **Release Build (`:app:assembleRelease`)** | **PASS** | Freshly compiled and packaged from current source containing all `BUG-01`..`BUG-93` fixes (`v2.0`, `versionCode = 2`) |
-| **APK Signature Verification (`apksigner`)** | **PASS** | Verified APK Signature Scheme v2 (`CN=Math Master, OU=Education, O=MathMaster, L=Dhaka, ST=Dhaka, C=BD`, RSA 2048-bit) |
-| **Security & `.gitignore` Audit (Phase M–N)** | **PASS** | Zero `.jks`/`.keystore` files, zero credential text files, and zero hardcoded secrets in the project tree |
-| **GitHub Synchronization Readiness (`rocky-ahmed/Math-Master`)** | **SYNCED (`v2.0`)** | Clean source tree pushed to `https://github.com/rocky-ahmed/Math-Master` (`main` branch) and published under GitHub Release `v2.0` |
-| **Physical Handset QA (`adb`)** | **NOT RUN IN CLOUD CONTAINER** | No physical Android device or `adb` is attached to the cloud build container; JVM/Robolectric tests and APK binary verification passed (`docs/qa/DEVICE_TEST_REPORT.md` records historical Redmi Note 9 runs) |
+| **Engineering Audit (Phase A–I)** | **PASS *(Historical)*** | 14 modules, 31 routes, 6 BCS profiles, Room `v10` (`21` `@Entity` tables; now `v11` / `22` tables), historical 4 NCTB PDFs (now 3 on disk + `A-07` fallback) |
+| **Root-Cause Bug Fixing (`BUG-01`..`BUG-93`)** | **PASS *(Historical)*** | Superseded by subsequent Phase 4, Packet A (`A-01`–`A-07`), and Packet B (`B-01`–`B-05`) fixes |
+| **Automated Regression Suite (Phase J)** | **PASS (`245 / 245` Historical)** | Historical Phase J snapshot; current workspace holds `43` test files (`B-01..B-05` focused suites verified; full suite not re-run in Packet B) |
+| **Release Build (`:app:assembleRelease`)** | **HISTORICAL SNAPSHOT** | Recorded for the earlier `v2.0` (`Room v10`) artifact; no `.apk` binary is stored in `/RELEASE_APK/` today |
+| **APK Signature Verification (`apksigner`)** | **HISTORICAL SNAPSHOT** | `signingConfigs` (`release` and `debugConfig`) remain preserved in `app/build.gradle.kts` |
+| **Security & `.gitignore` Audit (Phase M–N)** | **PASS** | Zero committed `.jks`/`.keystore` secrets or hardcoded credentials; `AndroidManifest.xml` declares `0` `<uses-permission>` entries |
+| **GitHub Synchronization Readiness (`rocky-ahmed/Math-Master`)** | **HISTORICAL SNAPSHOT** | `.git` metadata is not present in the current cloud workspace |
+| **Physical Handset QA (`adb`)** | **PENDING PHYSICAL HARDWARE** | No physical Android device or `adb` is attached to the cloud container (`docs/qa/DEVICE_TEST_REPORT.md` records historical Redmi Note 9 runs) |
 
 ---
 

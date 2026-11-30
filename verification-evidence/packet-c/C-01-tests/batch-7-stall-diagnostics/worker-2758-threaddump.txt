@@ -1,0 +1,385 @@
+2026-11-29 15:49:35
+Full thread dump OpenJDK 64-Bit Server VM (21.0.13+9-LTS mixed mode, sharing)
+                 JDK version: OpenJDK Runtime Environment Temurin-21.0.13+9 (21.0.13+9) (build 21.0.13+9-LTS)
+
+Threads class SMR info:
+_java_thread_list=0x00007fee7c002040, length=23, elements={
+0x00007fef00031bc0, 0x00007fef00150580, 0x00007fef00151af0, 0x00007fef00153280,
+0x00007fef001548c0, 0x00007fef00155e60, 0x00007fef001579a0, 0x00007fef00159060,
+0x00007fef001d0150, 0x00007fef001d6800, 0x00007fef006bdc30, 0x00007fef006d37a0,
+0x00007fef006d88b0, 0x00007fef00974420, 0x00007fee4614a5a0, 0x00007fee38255580,
+0x00007fee4616e810, 0x00007fee34009230, 0x00007fee461b3480, 0x00007fee46373f70,
+0x00007fee46374c40, 0x0000564a666395f0, 0x00007fee7c000ff0
+}
+
+"Test worker" #1 [2764] prio=5 os_prio=0 cpu=1210.00ms elapsed=1515.26s tid=0x00007fef00031bc0 nid=2764 waiting on condition  [0x00007fef0821d000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000e1a714e8> (a java.util.concurrent.FutureTask)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13/LockSupport.java:221)
+	at java.util.concurrent.FutureTask.awaitDone(java.base@21.0.13/FutureTask.java:500)
+	at java.util.concurrent.FutureTask.get(java.base@21.0.13/FutureTask.java:190)
+	at org.robolectric.internal.bytecode.Sandbox.runOnMainThread(Sandbox.java:130)
+	at org.robolectric.internal.bytecode.Sandbox.runOnMainThread(Sandbox.java:99)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:311)
+	at org.robolectric.internal.SandboxTestRunner$1.evaluate(SandboxTestRunner.java:176)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.robolectric.RobolectricTestRunner.run(RobolectricTestRunner.java:142)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:175)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:54)
+	at java.lang.invoke.LambdaForm$DMH/0x00007fee94003400.invokeInterface(java.base@21.0.13/LambdaForm$DMH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee9401ac00.invoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.invokeExact_MT(java.base@21.0.13/Invokers$Holder)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invokeImpl(java.base@21.0.13/DirectMethodHandleAccessor.java:154)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invoke(java.base@21.0.13/DirectMethodHandleAccessor.java:103)
+	at java.lang.reflect.Method.invoke(java.base@21.0.13/Method.java:580)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1.$Proxy4.processTestDefinition(jdk.proxy1/Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+
+"Reference Handler" #9 [2772] daemon prio=10 os_prio=0 cpu=10.00ms elapsed=1515.21s tid=0x00007fef00150580 nid=2772 waiting on condition  [0x00007fef0410d000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.ref.Reference.waitForReferencePendingList(java.base@21.0.13/Native Method)
+	at java.lang.ref.Reference.processPendingReferences(java.base@21.0.13/Reference.java:246)
+	at java.lang.ref.Reference$ReferenceHandler.run(java.base@21.0.13/Reference.java:208)
+
+"Finalizer" #10 [2773] daemon prio=8 os_prio=0 cpu=10.00ms elapsed=1515.21s tid=0x00007fef00151af0 nid=2773 in Object.wait()  [0x00007feee87fe000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait0(java.base@21.0.13/Native Method)
+	- waiting on <0x00000000e0c1b808> (a java.lang.ref.NativeReferenceQueue$Lock)
+	at java.lang.Object.wait(java.base@21.0.13/Object.java:366)
+	at java.lang.Object.wait(java.base@21.0.13/Object.java:339)
+	at java.lang.ref.NativeReferenceQueue.await(java.base@21.0.13/NativeReferenceQueue.java:48)
+	at java.lang.ref.ReferenceQueue.remove0(java.base@21.0.13/ReferenceQueue.java:158)
+	at java.lang.ref.NativeReferenceQueue.remove(java.base@21.0.13/NativeReferenceQueue.java:89)
+	- locked <0x00000000e0c1b808> (a java.lang.ref.NativeReferenceQueue$Lock)
+	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@21.0.13/Finalizer.java:173)
+
+"Signal Dispatcher" #11 [2774] daemon prio=9 os_prio=0 cpu=0.00ms elapsed=1515.21s tid=0x00007fef00153280 nid=2774 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #12 [2775] daemon prio=9 os_prio=0 cpu=30.00ms elapsed=1515.21s tid=0x00007fef001548c0 nid=2775 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Monitor Deflation Thread" #13 [2776] daemon prio=9 os_prio=0 cpu=2620.00ms elapsed=1515.21s tid=0x00007fef00155e60 nid=2776 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread0" #14 [2777] daemon prio=9 os_prio=0 cpu=7320.00ms elapsed=1515.21s tid=0x00007fef001579a0 nid=2777 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"C1 CompilerThread0" #16 [2778] daemon prio=9 os_prio=0 cpu=3500.00ms elapsed=1515.21s tid=0x00007fef00159060 nid=2778 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"Notification Thread" #17 [2779] daemon prio=9 os_prio=0 cpu=0.00ms elapsed=1515.14s tid=0x00007fef001d0150 nid=2779 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Common-Cleaner" #18 [2780] daemon prio=8 os_prio=0 cpu=10.00ms elapsed=1515.14s tid=0x00007fef001d6800 nid=2780 waiting on condition  [0x00007fee92ffe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000e0c1b930> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.13/LockSupport.java:269)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.13/AbstractQueuedSynchronizer.java:1886)
+	at java.lang.ref.ReferenceQueue.await(java.base@21.0.13/ReferenceQueue.java:71)
+	at java.lang.ref.ReferenceQueue.remove0(java.base@21.0.13/ReferenceQueue.java:143)
+	at java.lang.ref.ReferenceQueue.remove(java.base@21.0.13/ReferenceQueue.java:218)
+	at jdk.internal.ref.CleanerImpl.run(java.base@21.0.13/CleanerImpl.java:140)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+	at jdk.internal.misc.InnocuousThread.run(java.base@21.0.13/InnocuousThread.java:186)
+
+"/127.0.0.1:20971 to /127.0.0.1:63360 workers" #23 [2789] prio=5 os_prio=0 cpu=0.00ms elapsed=1514.53s tid=0x00007fef006bdc30 nid=2789 waiting on condition  [0x00007fee92afb000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000e1df8018> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.13/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.13/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.13/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.13/AbstractQueuedSynchronizer.java:1746)
+	at org.gradle.internal.remote.internal.hub.queue.EndPointQueue.take(EndPointQueue.java:49)
+	at org.gradle.internal.remote.internal.hub.MessageHub$Handler.run(MessageHub.java:403)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+
+"/127.0.0.1:20971 to /127.0.0.1:63360 workers Thread 2" #24 [2790] prio=5 os_prio=0 cpu=20.00ms elapsed=1514.52s tid=0x00007fef006d37a0 nid=2790 waiting on condition  [0x00007fee929fb000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000e1df8480> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.13/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.13/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.13/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.13/AbstractQueuedSynchronizer.java:1746)
+	at org.gradle.internal.remote.internal.hub.queue.EndPointQueue.take(EndPointQueue.java:49)
+	at org.gradle.internal.remote.internal.hub.MessageHub$ConnectionDispatch.run(MessageHub.java:322)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+
+"/127.0.0.1:20971 to /127.0.0.1:63360 workers Thread 3" #25 [2791] prio=5 os_prio=0 cpu=20.00ms elapsed=1514.52s tid=0x00007fef006d88b0 nid=2791 runnable  [0x00007fee928fb000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.EPoll.wait(java.base@21.0.13/Native Method)
+	at sun.nio.ch.EPollSelectorImpl.doSelect(java.base@21.0.13/EPollSelectorImpl.java:121)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@21.0.13/SelectorImpl.java:130)
+	- locked <0x00000000e1f00bb8> (a sun.nio.ch.Util$2)
+	- locked <0x00000000e1f009d0> (a sun.nio.ch.EPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(java.base@21.0.13/SelectorImpl.java:147)
+	at org.gradle.internal.remote.internal.inet.SocketConnection$SocketInputStream.read(SocketConnection.java:187)
+	at com.esotericsoftware.kryo.io.Input.fill(Input.java:146)
+	at com.esotericsoftware.kryo.io.Input.require(Input.java:178)
+	at com.esotericsoftware.kryo.io.Input.readByte(Input.java:295)
+	at org.gradle.internal.serialize.kryo.KryoBackedDecoder.readByte(KryoBackedDecoder.java:88)
+	at org.gradle.internal.remote.internal.hub.InterHubMessageSerializer$MessageReader.read(InterHubMessageSerializer.java:64)
+	at org.gradle.internal.remote.internal.hub.InterHubMessageSerializer$MessageReader.read(InterHubMessageSerializer.java:52)
+	at org.gradle.internal.remote.internal.inet.SocketConnection.receive(SocketConnection.java:83)
+	at org.gradle.internal.remote.internal.hub.MessageHub$ConnectionReceive.run(MessageHub.java:270)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+
+"SDK 36 Main Thread" #26 [2792] prio=5 os_prio=0 cpu=10540.00ms elapsed=1513.93s tid=0x00007fef00974420 nid=2792 waiting on condition  [0x00007fee927fa000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000ea7a2340> (a kotlinx.coroutines.BlockingCoroutine)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.13/LockSupport.java:269)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:97)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at com.example.ExampleRobolectricTest.regression BUG-83 unresolving Book mistake syncs unified_mistake_notebook and submitBookPracticeAnswer guards blank input(ExampleRobolectricTest.kt:2740)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(java.base@21.0.13/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee940e0800.invoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.invokeExact_MT(java.base@21.0.13/Invokers$Holder)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invokeImpl(java.base@21.0.13/DirectMethodHandleAccessor.java:153)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invoke(java.base@21.0.13/DirectMethodHandleAccessor.java:103)
+	at java.lang.reflect.Method.invoke(java.base@21.0.13/Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+	at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+	at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+	at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+	at org.robolectric.internal.SandboxTestRunner$5$$Lambda/0x00007fee9418e9b0.run(Unknown Source)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+	at org.robolectric.internal.bytecode.Sandbox$$Lambda/0x00007fee9418ebd8.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@21.0.13/FutureTask.java:317)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+
+"arch_disk_io_0" #28 [2797] prio=5 os_prio=0 cpu=600.00ms elapsed=1505.78s tid=0x00007fee4614a5a0 nid=2797 waiting on condition  [0x00007fee9177b000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000e2eacb60> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.13/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.13/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.13/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.13/AbstractQueuedSynchronizer.java:1746)
+	at java.util.concurrent.LinkedBlockingQueue.take(java.base@21.0.13/LinkedBlockingQueue.java:435)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.13/ThreadPoolExecutor.java:1070)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13/ThreadPoolExecutor.java:1130)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+
+"arch_disk_io_1" #29 [2798] prio=5 os_prio=0 cpu=70.00ms elapsed=1505.32s tid=0x00007fee38255580 nid=2798 waiting on condition  [0x00007fee90fe4000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000e2eacb60> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.13/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.13/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.13/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.13/AbstractQueuedSynchronizer.java:1746)
+	at java.util.concurrent.LinkedBlockingQueue.take(java.base@21.0.13/LinkedBlockingQueue.java:435)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.13/ThreadPoolExecutor.java:1070)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13/ThreadPoolExecutor.java:1130)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+
+"arch_disk_io_2" #30 [2799] prio=5 os_prio=0 cpu=330.00ms elapsed=1505.31s tid=0x00007fee4616e810 nid=2799 waiting on condition  [0x00007fee90ee4000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000e2eacb60> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.13/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.13/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.13/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.13/AbstractQueuedSynchronizer.java:1746)
+	at java.util.concurrent.LinkedBlockingQueue.take(java.base@21.0.13/LinkedBlockingQueue.java:435)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.13/ThreadPoolExecutor.java:1070)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13/ThreadPoolExecutor.java:1130)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+
+"arch_disk_io_3" #31 [2800] prio=5 os_prio=0 cpu=80.00ms elapsed=1505.31s tid=0x00007fee34009230 nid=2800 waiting on condition  [0x00007fee90de4000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	- parking to wait for  <0x00000000e2eacb60> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13/LockSupport.java:371)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@21.0.13/AbstractQueuedSynchronizer.java:519)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@21.0.13/ForkJoinPool.java:3780)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@21.0.13/ForkJoinPool.java:3725)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@21.0.13/AbstractQueuedSynchronizer.java:1746)
+	at java.util.concurrent.LinkedBlockingQueue.take(java.base@21.0.13/LinkedBlockingQueue.java:435)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@21.0.13/ThreadPoolExecutor.java:1070)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13/ThreadPoolExecutor.java:1130)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13/Thread.java:1583)
+
+"queued-work-looper" #33 [2802] prio=5 os_prio=0 cpu=10.00ms elapsed=1505.24s tid=0x00007fee461b3480 nid=2802 in Object.wait()  [0x00007fee90be3000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait0(java.base@21.0.13/Native Method)
+	- waiting on <0x00000000e2ead050> (a android.os.MessageQueue)
+	at java.lang.Object.wait(java.base@21.0.13/Object.java:366)
+	at java.lang.Object.wait(java.base@21.0.13/Object.java:339)
+	at org.robolectric.shadows.ShadowPausedMessageQueue.nativePollOnce(ShadowPausedMessageQueue.java:91)
+	- locked <0x00000000e2ead050> (a android.os.MessageQueue)
+	at java.lang.invoke.LambdaForm$DMH/0x00007fee947a8400.invokeVirtual(java.base@21.0.13/LambdaForm$DMH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee947a8c00.invoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee94466800.guardWithCatch(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee948c1000.delegate(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee94468800.guard(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee94468c00.linkToCallSite(java.base@21.0.13/LambdaForm$MH)
+	at android.os.MessageQueue.nativePollOnce(MessageQueue.java)
+	at android.os.MessageQueue.$$robo$$android_os_MessageQueue$nextLegacy(MessageQueue.java:913)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(java.base@21.0.13/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee9421ec00.guardWithCatch(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee9419f400.reinvoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee9419f800.guard(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.linkToCallSite(java.base@21.0.13/Invokers$Holder)
+	at android.os.MessageQueue.nextLegacy(MessageQueue.java)
+	at android.os.MessageQueue.$$robo$$android_os_MessageQueue$next(MessageQueue.java:1025)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(java.base@21.0.13/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee9421ec00.guardWithCatch(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee9419f400.reinvoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee9419f800.guard(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.linkToCallSite(java.base@21.0.13/Invokers$Holder)
+	at android.os.MessageQueue.next(MessageQueue.java)
+	at android.os.Looper.$$robo$$android_os_Looper$loopOnce(Looper.java:196)
+	at java.lang.invoke.LambdaForm$DMH/0x00007fee947a4400.invokeStatic(java.base@21.0.13/LambdaForm$DMH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee947a6800.guardWithCatch(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee947a7800.reinvoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee947a7c00.guard(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee947a8000.linkToCallSite(java.base@21.0.13/LambdaForm$MH)
+	at android.os.Looper.loopOnce(Looper.java)
+	at android.os.Looper.$$robo$$android_os_Looper$loop(Looper.java:338)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeStatic(java.base@21.0.13/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee9419c800.invoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.Invokers$Holder.invokeExact_MT(java.base@21.0.13/Invokers$Holder)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invokeImpl(java.base@21.0.13/DirectMethodHandleAccessor.java:153)
+	at jdk.internal.reflect.DirectMethodHandleAccessor.invoke(java.base@21.0.13/DirectMethodHandleAccessor.java:103)
+	at java.lang.reflect.Method.invoke(java.base@21.0.13/Method.java:580)
+	at org.robolectric.shadows.ShadowPausedLooper$LooperReflector$$Reflector1.loop(Unknown Source)
+	at org.robolectric.shadows.ShadowPausedLooper.loop(ShadowPausedLooper.java:509)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeStatic(java.base@21.0.13/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee941f4c00.guardWithCatch(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee941f5800.reinvoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee941f5c00.guard(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee941f6000.linkToCallSite(java.base@21.0.13/LambdaForm$MH)
+	at android.os.Looper.loop(Looper.java)
+	at android.os.HandlerThread.$$robo$$android_os_HandlerThread$run(HandlerThread.java:85)
+	at java.lang.invoke.DirectMethodHandle$Holder.invokeSpecial(java.base@21.0.13/DirectMethodHandle$Holder)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee941b1000.guardWithCatch(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee941b1c00.reinvoke(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee941b2000.guard(java.base@21.0.13/LambdaForm$MH)
+	at java.lang.invoke.LambdaForm$MH/0x00007fee941b2400.linkToCallSite(java.base@21.0.13/LambdaForm$MH)
+	at android.os.HandlerThread.run(HandlerThread.java)
+
+"DefaultDispatcher-worker-1" #34 [2803] daemon prio=5 os_prio=0 cpu=0.00ms elapsed=1504.92s tid=0x00007fee46373f70 nid=2803 waiting on condition  [0x00007fee90ae4000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.13/LockSupport.java:410)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+
+"DefaultDispatcher-worker-2" #35 [2804] daemon prio=5 os_prio=0 cpu=10.00ms elapsed=1504.92s tid=0x00007fee46374c40 nid=2804 waiting on condition  [0x00007fee909e4000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.13/LockSupport.java:410)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+
+"DefaultDispatcher-worker-3" #36 [2805] daemon prio=5 os_prio=0 cpu=0.00ms elapsed=1504.92s tid=0x0000564a666395f0 nid=2805 waiting on condition  [0x00007fee908e4000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@21.0.13/LockSupport.java:410)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:855)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:803)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:751)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+
+"Attach Listener" #37 [3003] daemon prio=9 os_prio=0 cpu=0.00ms elapsed=407.99s tid=0x00007fee7c000ff0 nid=3003 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"GC Thread#3" os_prio=0 cpu=110.00ms elapsed=1514.78s tid=0x00007fee80007fe0 nid=2784 runnable  
+
+"GC Thread#2" os_prio=0 cpu=110.00ms elapsed=1514.78s tid=0x00007fee800074c0 nid=2783 runnable  
+
+"GC Thread#1" os_prio=0 cpu=150.00ms elapsed=1514.78s tid=0x00007fee800069a0 nid=2782 runnable  
+
+"VM Thread" os_prio=0 cpu=580.00ms elapsed=1515.22s tid=0x00007fef001471b0 nid=2771 runnable  
+
+"VM Periodic Task Thread" os_prio=0 cpu=13740.00ms elapsed=1515.22s tid=0x00007fef001356e0 nid=2770 waiting on condition  
+
+"G1 Service" os_prio=0 cpu=580.00ms elapsed=1515.25s tid=0x00007fef00124ce0 nid=2769 runnable  
+
+"G1 Refine#0" os_prio=0 cpu=8530.00ms elapsed=1515.25s tid=0x00007fef00123d20 nid=2768 runnable  
+
+"G1 Conc#0" os_prio=0 cpu=470.00ms elapsed=1515.26s tid=0x00007fef000646b0 nid=2767 runnable  
+
+"G1 Main Marker" os_prio=0 cpu=0.00ms elapsed=1515.26s tid=0x00007fef00063710 nid=2766 runnable  
+
+"GC Thread#0" os_prio=0 cpu=170.00ms elapsed=1515.26s tid=0x00007fef0005e110 nid=2765 runnable  
+
+JNI global refs: 63, weak refs: 0
+

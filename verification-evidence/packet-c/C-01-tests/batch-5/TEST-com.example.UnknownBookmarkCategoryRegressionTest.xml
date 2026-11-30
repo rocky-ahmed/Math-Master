@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.UnknownBookmarkCategoryRegressionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-29T09:59:20.429Z" hostname="localhost" time="0.404">
+  <properties/>
+  <testcase name="bookmarksScreenRendersUnknownAndBlankCategoriesSafelyAndPreservesRecord" classname="com.example.UnknownBookmarkCategoryRegressionTest" time="0.204"/>
+  <testcase name="unknownBlankAndMalformedCategoriesResolveToSafeBengaliFallbackWithoutSilentCoercion" classname="com.example.UnknownBookmarkCategoryRegressionTest" time="0.097"/>
+  <testcase name="supportedCategoriesRetainExpectedLabelsIconsAndNavigation" classname="com.example.UnknownBookmarkCategoryRegressionTest" time="0.099"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

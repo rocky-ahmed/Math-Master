@@ -73,10 +73,16 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.math.AttributedBookContent
 import com.example.math.BengaliNumberFormatter
+import com.example.math.BookContentItemKind
+import com.example.math.BookContentProvenance
 import com.example.math.BookCurriculumRepository
 import com.example.math.BookId
 import com.example.math.BookInteractiveLabType
@@ -716,194 +722,403 @@ fun BookPdfReaderScreen(
 
             // 3. Structured Textbook Page Content (Always visible below or as primary view for 100% clarity)
             item(key = "structured_page_content") {
-                ElevatedCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("structured_textbook_page_card"),
-                    shape = RoundedCornerShape(18.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
-                            ) {
-                                Text(
-                                    text = "অধ্যায় ${BengaliNumberFormatter.toBengaliDigits(structuredContent.chapterNumber)}: ${structuredContent.chapterTitleBn}",
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            }
-                            Text(
-                                text = "পৃষ্ঠা ${BengaliNumberFormatter.toBengaliDigits(structuredContent.printedPage)}",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        Text(
-                            text = structuredContent.sectionHeadingBn,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold
+                StructuredTextbookPageCard(
+                    structuredContent = structuredContent,
+                    onOpenChapter = { viewModel.openBookChapter(bookId, structuredContent.chapterNumber) },
+                    onStartPractice = {
+                        viewModel.startBookPractice(
+                            bookId = bookId,
+                            chapterNumber = structuredContent.chapterNumber
                         )
+                    }
+                )
+            }
+        }
+    }
+}
 
-                        HorizontalDivider()
+internal fun <T> groupByProvenance(
+    items: List<AttributedBookContent<T>>
+): List<Pair<BookContentProvenance, List<AttributedBookContent<T>>>> {
+    if (items.isEmpty()) return emptyList()
+    val grouped = items.groupBy { it.provenance }
+    return BookContentProvenance.entries.mapNotNull { prov ->
+        grouped[prov]?.takeIf { it.isNotEmpty() }?.let { prov to it }
+    }
+}
 
-                        structuredContent.keyDefinitionsBn.forEach { def ->
-                            Text(
-                                text = "• $def",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+@Composable
+internal fun StructuredTextbookPageCard(
+    structuredContent: com.example.math.StructuredTextbookPageContent,
+    onOpenChapter: () -> Unit,
+    onStartPractice: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val groupedKeyDefinitions = remember(structuredContent) {
+        groupByProvenance(structuredContent.attributedKeyDefinitions)
+    }
+    val groupedFormulas = remember(structuredContent) {
+        groupByProvenance(structuredContent.attributedFormulas)
+    }
+    val groupedWorkedExamples = remember(structuredContent) {
+        groupByProvenance(structuredContent.attributedWorkedExamples)
+    }
+    val groupedRules = remember(structuredContent) {
+        groupByProvenance(structuredContent.attributedRules)
+    }
+    val groupedTheorems = remember(structuredContent) {
+        groupByProvenance(structuredContent.attributedTheorems)
+    }
+    val groupedExercises = remember(structuredContent) {
+        groupByProvenance(structuredContent.attributedExercises)
+    }
+    val groupedAnswerKeys = remember(structuredContent) {
+        groupByProvenance(structuredContent.attributedAnswerKeys)
+    }
 
-                        if (structuredContent.formulasOnPage.isNotEmpty()) {
-                            Text(
-                                text = "এই পৃষ্ঠার সংশ্লিষ্ট গাণিতিক সূত্র:",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            structuredContent.formulasOnPage.forEach { f ->
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(modifier = Modifier.padding(12.dp)) {
-                                        Text(f.titleBn, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                        Text(f.expressionBn, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall)
-                                        Text(f.explanationBn, style = MaterialTheme.typography.bodySmall)
-                                    }
-                                }
+    ElevatedCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("structured_textbook_page_card"),
+        shape = RoundedCornerShape(18.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Text(
+                        text = "অধ্যায় ${BengaliNumberFormatter.toBengaliDigits(structuredContent.chapterNumber)}: ${structuredContent.chapterTitleBn}",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                Text(
+                    text = "পৃষ্ঠা ${BengaliNumberFormatter.toBengaliDigits(structuredContent.printedPage)}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Text(
+                text = structuredContent.sectionHeadingBn,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold
+            )
+
+            HorizontalDivider()
+
+            if (groupedKeyDefinitions.isNotEmpty()) {
+                groupedKeyDefinitions.forEach { (prov, group) ->
+                    val headingText = group.first().headingLabelBn(BookContentItemKind.DEFINITION)
+                    Text(
+                        text = "$headingText:",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .testTag("definition_section_heading_${prov.id}")
+                            .semantics { heading() }
+                    )
+                    group.forEachIndexed { idx, attrDef ->
+                        Text(
+                            text = "• ${attrDef.item}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.testTag("definition_item_${prov.id}_$idx")
+                        )
+                    }
+                }
+            } else {
+                structuredContent.keyDefinitionsBn.forEachIndexed { idx, def ->
+                    Text(
+                        text = "• $def",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("definition_item_legacy_$idx")
+                    )
+                }
+            }
+
+            groupedFormulas.forEach { (prov, group) ->
+                val headingText = group.first().headingLabelBn(BookContentItemKind.FORMULA)
+                Text(
+                    text = "$headingText:",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .testTag("formula_section_heading_${prov.id}")
+                        .semantics { heading() }
+                )
+                group.forEach { attrFormula ->
+                    val f = attrFormula.item
+                    val sourceNote = formatProvenanceNoteBn(attrFormula, structuredContent.chapterNumber)
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("formula_card_${f.id}")
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = "$headingText — ${f.titleBn}, $sourceNote"
                             }
-                        }
-
-                        if (structuredContent.workedExamplesOnPage.isNotEmpty()) {
-                            Text(
-                                text = "সমাধানকৃত উদাহরণ:",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            structuredContent.workedExamplesOnPage.forEach { ex ->
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Text(ex.titleBn, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
-                                        Text("প্রশ্ন: ${ex.problemStatementBn}", style = MaterialTheme.typography.bodySmall)
-                                        ex.stepsBn.forEachIndexed { idx, s ->
-                                            Text("ধাপ ${BengaliNumberFormatter.toBengaliDigits(idx + 1)}: $s", style = MaterialTheme.typography.bodySmall)
-                                        }
-                                        Text("উত্তর: ${ex.finalAnswerBn}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                                    }
-                                }
-                            }
-                        }
-
-                        if (structuredContent.rulesOnPageBn.isNotEmpty()) {
-                            Text(
-                                text = "সমাধানের নিয়ম ও কৌশল:",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            structuredContent.rulesOnPageBn.forEachIndexed { idx, r ->
-                                Text(
-                                    text = "${BengaliNumberFormatter.toBengaliDigits(idx + 1)}. $r",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-
-                        if (structuredContent.theoremsOnPage.isNotEmpty()) {
-                            Text(
-                                text = "উপপাদ্য ও সম্পাদ্য:",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            structuredContent.theoremsOnPage.forEach { th ->
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text("${th.typeLabelBn}: ${th.titleBn}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                        Text(th.statementBn, style = MaterialTheme.typography.bodySmall)
-                                    }
-                                }
-                            }
-                        }
-
-                        if (structuredContent.exerciseSummaryBn.isNotEmpty()) {
-                            HorizontalDivider()
-                            structuredContent.exerciseSummaryBn.forEach { item ->
-                                Text(
-                                    text = "📌 $item",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        if (structuredContent.answerKeyOnPageBn.isNotEmpty()) {
-                            Text(
-                                text = "উত্তরমালা ও দ্রুত মিলকরণ:",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            structuredContent.answerKeyOnPageBn.forEach { ans ->
-                                Text(
-                                    text = "✔ $ans",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Button(
-                                onClick = {
-                                    viewModel.openBookChapter(bookId, structuredContent.chapterNumber)
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("অধ্যায় গাইড খুলুন")
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    viewModel.startBookPractice(
-                                        bookId = bookId,
-                                        chapterNumber = structuredContent.chapterNumber
-                                    )
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("এই অধ্যায়ের অনুশীলন")
-                            }
+                            Text(
+                                text = f.titleBn,
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            Text(
+                                text = f.expressionBn,
+                                fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            Text(
+                                text = f.explanationBn,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            Text(
+                                text = sourceNote,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                            )
                         }
                     }
+                }
+            }
+
+            groupedWorkedExamples.forEach { (prov, group) ->
+                val headingText = group.first().headingLabelBn(BookContentItemKind.WORKED_EXAMPLE)
+                Text(
+                    text = "$headingText:",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .testTag("example_section_heading_${prov.id}")
+                        .semantics { heading() }
+                )
+                group.forEach { attrEx ->
+                    val ex = attrEx.item
+                    val sourceNote = formatProvenanceNoteBn(attrEx, structuredContent.chapterNumber)
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("example_card_${ex.id}")
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = "$headingText — ${ex.titleBn}, $sourceNote"
+                            }
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = ex.titleBn,
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "প্রশ্ন: ${ex.problemStatementBn}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            ex.stepsBn.forEachIndexed { idx, s ->
+                                Text(
+                                    text = "ধাপ ${BengaliNumberFormatter.toBengaliDigits(idx + 1)}: $s",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Text(
+                                text = "উত্তর: ${ex.finalAnswerBn}",
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = sourceNote,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            groupedRules.forEach { (prov, group) ->
+                val headingText = group.first().headingLabelBn(BookContentItemKind.RULE)
+                Text(
+                    text = "$headingText:",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .testTag("rules_section_heading_${prov.id}")
+                        .semantics { heading() }
+                )
+                group.forEachIndexed { idx, attrRule ->
+                    Text(
+                        text = "${BengaliNumberFormatter.toBengaliDigits(idx + 1)}. ${attrRule.item}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
+            groupedTheorems.forEach { (prov, group) ->
+                val headingText = group.first().headingLabelBn(BookContentItemKind.THEOREM_OR_CONSTRUCTION)
+                Text(
+                    text = "$headingText:",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .testTag("theorem_section_heading_${prov.id}")
+                        .semantics { heading() }
+                )
+                group.forEach { attrTh ->
+                    val th = attrTh.item
+                    val sourceNote = formatProvenanceNoteBn(attrTh, structuredContent.chapterNumber)
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("theorem_card_${th.id}")
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = "$headingText — ${th.typeLabelBn}: ${th.titleBn}, $sourceNote"
+                            }
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "${th.typeLabelBn}: ${th.titleBn}",
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Text(
+                                text = th.statementBn,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Text(
+                                text = sourceNote,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (groupedExercises.isNotEmpty() || structuredContent.exerciseSummaryBn.isNotEmpty()) {
+                HorizontalDivider()
+                if (groupedExercises.isNotEmpty()) {
+                    groupedExercises.forEach { (prov, group) ->
+                        val exerciseHeading = group.first().headingLabelBn(BookContentItemKind.EXERCISE)
+                        Text(
+                            text = "$exerciseHeading:",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .testTag("exercise_section_heading_${prov.id}")
+                                .semantics { heading() }
+                        )
+                        group.forEachIndexed { idx, attrExercise ->
+                            Text(
+                                text = "📌 ${attrExercise.item}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("exercise_item_${prov.id}_$idx")
+                            )
+                        }
+                    }
+                } else {
+                    structuredContent.exerciseSummaryBn.forEachIndexed { idx, exSummary ->
+                        Text(
+                            text = "📌 $exSummary",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("exercise_item_legacy_$idx")
+                        )
+                    }
+                }
+            }
+
+            if (groupedAnswerKeys.isNotEmpty()) {
+                groupedAnswerKeys.forEach { (prov, group) ->
+                    val answerHeading = group.first().headingLabelBn(BookContentItemKind.ANSWER_KEY)
+                    Text(
+                        text = "$answerHeading:",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .testTag("answer_key_section_heading_${prov.id}")
+                            .semantics { heading() }
+                    )
+                    group.forEachIndexed { idx, attrAns ->
+                        Text(
+                            text = "✔ ${attrAns.item}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("answer_key_item_${prov.id}_$idx")
+                        )
+                    }
+                }
+            } else if (structuredContent.answerKeyOnPageBn.isNotEmpty()) {
+                structuredContent.answerKeyOnPageBn.forEachIndexed { idx, ans ->
+                    Text(
+                        text = "✔ $ans",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("answer_key_item_legacy_$idx")
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = onOpenChapter,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("structured_page_open_chapter_btn")
+                ) {
+                    Text("অধ্যায় গাইড খুলুন")
+                }
+                OutlinedButton(
+                    onClick = onStartPractice,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("structured_page_start_practice_btn")
+                ) {
+                    Text("এই অধ্যায়ের অনুশীলন")
                 }
             }
         }
@@ -1465,3 +1680,33 @@ internal fun computeLabExplanationLines(
         )
     }
 }
+
+internal fun formatProvenanceNoteBn(
+    attributed: AttributedBookContent<*>,
+    currentChapterNumber: Int
+): String {
+    val chNumBn = BengaliNumberFormatter.toBengaliDigits(attributed.sourceChapterNumber ?: currentChapterNumber)
+    return when (attributed.provenance) {
+        BookContentProvenance.PAGE_PINNED -> {
+            val pageStr = attributed.sourcePrintedPage?.let {
+                " (${BengaliNumberFormatter.toBengaliDigits(it)} নং পৃষ্ঠা)"
+            }.orEmpty()
+            "উৎস: এই পৃষ্ঠার মূল পাঠ্যবই অংশ$pageStr"
+        }
+        BookContentProvenance.LESSON_REFERENCE -> {
+            val lessonLabel = attributed.sourceLessonCodeBn?.takeIf { it.isNotBlank() } ?: "এই পাঠ"
+            val pageStr = attributed.sourcePrintedPage?.let {
+                " • মূল পৃষ্ঠা ${BengaliNumberFormatter.toBengaliDigits(it)}"
+            }.orEmpty()
+            "উৎস: $lessonLabel-এর সহায়ক অংশ$pageStr"
+        }
+        BookContentProvenance.CHAPTER_FALLBACK -> {
+            val pageStr = attributed.sourcePrintedPage?.let {
+                " (মূল বইয়ের পৃষ্ঠা ${BengaliNumberFormatter.toBengaliDigits(it)})"
+            }.orEmpty()
+            "উৎস: অধ্যায় $chNumBn-এর সহায়ক ও পুনরালোচনা অংশ$pageStr"
+        }
+        BookContentProvenance.UNVERIFIED_SOURCE -> "উৎস: সাধারণ সহায়ক অংশ"
+    }
+}
+

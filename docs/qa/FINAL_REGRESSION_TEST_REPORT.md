@@ -1,12 +1,17 @@
-# Math Master — Final Regression Test & Traceability Report (`215 / 215` Passing)
+# Math Master — Final Regression Test & Traceability Report (`215 / 215` Phase 7 Historical Snapshot)
 
-**Validation Command**: `gradle :app:testDebugUnitTest`  
-**Execution Policy**: Strictly local JVM & Robolectric unit testing (`0` APK/AAB builds executed during acceptance reconciliation).  
-**Latest Verified Result**: **`215 / 215` Passed** (`0` Failures, `0` Errors, `0` Skipped) across **10 Automated Test Suites**
+> **Current Test Scope & Historical Baseline Notice (Packet B-06 Reconciliation):**
+> - This document preserves the **Phase 7 (`BUG-01`–`BUG-77`) 10-suite, `215 / 215` automated test baseline** (`Room v9`).
+> - Subsequent codebase evolution added **Phase 3 (`340 / 340` across `29` suites)**, **Phase 4 / Room `v10`–`v11`**, **Packet A (`A-01`–`A-07`, see `docs/release/BUGFIX_PACKET_A_CHECKPOINT.md`)**, and **Packet B (`B-01`–`B-05`, see `docs/release/BUGFIX_PACKET_B_CHECKPOINT.md` plus `B-04` KDoc + `compile_applet` and `B-05` `UnknownBookmarkCategoryRegressionTest` `3/3`)**. The repository currently contains **`43` unit test files** under `app/src/test/java/com/example/`.
+> - **Honest Verification Scope:** Full-project `gradle :app:testDebugUnitTest` across all `43` files and physical-device/emulator execution were **not** executed during Packet B (focused per-task regression suites were run). Current production counts also supersede earlier figures below: **`16`** `SolverTopic`s, **`8`** `QuizTopic`s, **`16`** `DivisibilityRule` divisors (`2..25`), **`5`** Visual Explorer section tabs + **`5`** Studio Lab cards + **`10`** 3D solids, **`3`** on-disk PDFs (Class 6–8; `class_9_10.pdf` unavailable on disk with `A-07` Structured fallback), and **`40` BCS math + `12` MA questions / `11` topic + `6` MA guides**.
+
+**Historical Validation Command**: `gradle :app:testDebugUnitTest` *(at Phase 7 snapshot)*  
+**Execution Policy**: Strictly local JVM & Robolectric unit testing (`0` APK/AAB builds executed during Phase 7 acceptance reconciliation).  
+**Historical Phase 7 Snapshot Result**: **`215 / 215` Passed** (`0` Failures, `0` Errors, `0` Skipped) across **10 Automated Test Suites**
 
 ---
 
-## 1. Historical Baseline vs. Latest Regression Test Progression (`165 -> 215`)
+## 1. Historical Baseline Progression (`165 -> 215`, Phase 1 through Phase 7)
 
 | Audit Phase | Canonical Defects Covered | `ExampleRobolectricTest` | `EcosystemUpgradeV7UnitTest` | `VisualMathExplorerUnitTest` | `ApplicationWideScrollRestorationUnitTest` | `UiSpacingAndLayoutAuditUnitTest` | Total Automated Tests | Pass Rate |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

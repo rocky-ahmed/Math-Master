@@ -2,6 +2,7 @@ package com.example
 
 import android.app.Application
 import android.content.Context
+import android.os.Looper
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -101,6 +102,44 @@ class ProblemSolverPostRedesignAcceptanceTest {
         composeTestRule.waitForIdle()
     }
 
+    private fun waitUntilMain(
+        timeoutMs: Long = 5_000L,
+        failureMessage: () -> String,
+        condition: () -> Boolean
+    ) {
+        val deadlineMs = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            composeTestRule.waitForIdle()
+            if (condition()) return
+            if (System.currentTimeMillis() >= deadlineMs) {
+                throw AssertionError(failureMessage())
+            }
+            Thread.sleep(20)
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    private fun waitForSolveAndHistory(
+        viewModel: MathViewModel,
+        expectedHistoryCount: Int,
+        timeoutMs: Long = 5_000L
+    ) {
+        waitUntilMain(
+            timeoutMs = timeoutMs,
+            failureMessage = {
+                val actualCount = runBlocking(Dispatchers.IO) { repository.allSolverHistory.first().size }
+                "Timed out waiting for solver calculation and persistence completion: " +
+                    "isSolverPersistenceInFlight=${viewModel.isSolverPersistenceInFlight.value}, " +
+                    "solverHistoryCount=$actualCount (expected $expectedHistoryCount)"
+            }
+        ) {
+            !viewModel.isSolverPersistenceInFlight.value &&
+                runBlocking(Dispatchers.IO) { repository.allSolverHistory.first().size } == expectedHistoryCount
+        }
+        composeTestRule.waitForIdle()
+    }
+
     @Test
     fun section1_modeSwitchingPreservesStateExpansionAndCreatesNoDuplicateHistory() {
         val (store, viewModel) = createViewModel()
@@ -124,13 +163,7 @@ class ProblemSolverPostRedesignAcceptanceTest {
             composeTestRule.waitForIdle()
 
             // Wait for coroutine Room insert and verify exactly 1 history row exists
-            runBlocking(Dispatchers.IO) {
-                var retries = 0
-                while (repository.allSolverHistory.first().isEmpty() && retries < 20) {
-                    Thread.sleep(25)
-                    retries++
-                }
-            }
+            waitForSolveAndHistory(viewModel, expectedHistoryCount = 1)
             val afterSolveHistory = runBlocking(Dispatchers.IO) { repository.allSolverHistory.first() }
             assertEquals("Explicit Solve click must save 1 history entry", 1, afterSolveHistory.size)
             assertEquals("৬০", afterSolveHistory.first().finalAnswerBn)
@@ -219,13 +252,7 @@ class ProblemSolverPostRedesignAcceptanceTest {
             composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
             composeTestRule.waitForIdle()
 
-            runBlocking(Dispatchers.IO) {
-                var retries = 0
-                while (repository.allSolverHistory.first().isEmpty() && retries < 20) {
-                    Thread.sleep(25)
-                    retries++
-                }
-            }
+            waitForSolveAndHistory(viewModel, expectedHistoryCount = 1)
             val savedId = runBlocking(Dispatchers.IO) { repository.allSolverHistory.first().first().id }
 
             // Switch to HCF_LCM topic under NUMBER_THEORY category so category fallback is also tested

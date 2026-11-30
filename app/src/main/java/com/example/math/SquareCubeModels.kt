@@ -2,8 +2,8 @@ package com.example.math
 
 /**
  * Data model for Square Table exactly as shown in PDF "241713.jpg"
- * Column 1: সংখ্যা (2 to 20)
- * Column 2: বর্গ (Cube) -> e.g. "2² = 4"
+ * Column 1: সংখ্যা (1..20)
+ * Column 2: বর্গ (Square) -> e.g. "2² = 4"
  * Column 3: বর্গমূল (Square Root) -> e.g. "√4 = 2"
  */
 data class SquareItem(
@@ -14,7 +14,7 @@ data class SquareItem(
 
 /**
  * Data model for Cube Table exactly as shown in PDF "241715.jpg"
- * Column 1: সংখ্যা (2 to 10)
+ * Column 1: সংখ্যা (1..20)
  * Column 2: ঘন (Cube) -> e.g. "2³ = 8"
  * Column 3: ঘনমূল (Cube Root) -> e.g. "∛8 = 2"
  */

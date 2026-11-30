@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.EcosystemUpgradeV7UnitTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-29T14:25:53.749Z" hostname="localhost" time="9.216">
+  <properties/>
+  <testcase name="auditDefectFixes_numericalKeypadScoring_fullExamTypedPersistence_bcsImmediateFeedback_andPdfResolver" classname="com.example.EcosystemUpgradeV7UnitTest" time="8.464"/>
+  <testcase name="releaseCandidate_phaseD_all4PdfAssets894PagesAnd47Chapters" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.277"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

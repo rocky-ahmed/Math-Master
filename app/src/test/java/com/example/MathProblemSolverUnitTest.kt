@@ -1,13 +1,20 @@
 package com.example
 
 import com.example.math.MathProblemSolverEngine
+import com.example.math.Rational
+import com.example.math.SharedMathEngine
+import com.example.math.SolverAtomicArithmeticEngine
 import com.example.math.SolverMode
 import com.example.math.SolverTopic
+import com.example.math.floorSqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
+import java.math.BigInteger
 import java.util.Locale
 
 /**
@@ -1218,6 +1225,73 @@ class MathProblemSolverUnitTest {
     }
 
     @Test
+    fun testAtomicBodmasExpectedIntermediateStepValuesAndSelfCheckValidation() {
+        // 1. (১২ + ৮) × ৩ -> Step 1 evaluates (১২ + ৮) = ২০, while expressionAfterBn stays "২০ × ৩"
+        val res = MathProblemSolverEngine.solveArithmetic("(১২ + ৮) × ৩", SolverMode.LEARNING)
+        assertTrue(res.isSuccess)
+        assertEquals("৬০", res.finalAnswerBn)
+        assertEquals(2, res.steps.size)
+
+        val step1 = res.steps[0]
+        assertEquals("(১২ + ৮) × ৩", step1.expressionBeforeBn)
+        assertEquals("২০ × ৩", step1.expressionAfterBn)
+        assertEquals("২০", step1.expectedStepValueBn)
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("২০", step1.expectedStepValueBn!!))
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("20", step1.expectedStepValueBn!!))
+        // Incorrect partial/unrelated answers remain strictly rejected
+        assertFalse(com.example.ui.screens.isSolverStepAttemptCorrect("২", step1.expectedStepValueBn!!))
+        assertFalse(com.example.ui.screens.isSolverStepAttemptCorrect("১২", step1.expectedStepValueBn!!))
+        assertFalse(com.example.ui.screens.isSolverStepAttemptCorrect("৮", step1.expectedStepValueBn!!))
+        assertFalse(com.example.ui.screens.isSolverStepAttemptCorrect("২০ × ৩", step1.expectedStepValueBn!!))
+
+        val step2 = res.steps[1]
+        assertEquals("২০ × ৩", step2.expressionBeforeBn)
+        assertEquals("৬০", step2.expressionAfterBn)
+        assertEquals("৬০", step2.expectedStepValueBn)
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("৬০", step2.expectedStepValueBn!!))
+        assertFalse(com.example.ui.screens.isSolverStepAttemptCorrect("৬", step2.expectedStepValueBn!!))
+
+        // 2. Other atomic operation kinds keep distinct expectedStepValueBn vs expressionAfterBn
+        val pctRes = MathProblemSolverEngine.solveArithmetic("৫০% + ১০", SolverMode.LEARNING)
+        assertTrue(pctRes.isSuccess)
+        assertEquals("০.৫ + ১০", pctRes.steps[0].expressionAfterBn)
+        assertEquals("০.৫", pctRes.steps[0].expectedStepValueBn)
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("0.5", pctRes.steps[0].expectedStepValueBn!!))
+        assertFalse(com.example.ui.screens.isSolverStepAttemptCorrect("৫", pctRes.steps[0].expectedStepValueBn!!))
+
+        val powRes = MathProblemSolverEngine.solveArithmetic("২³ × ৫", SolverMode.LEARNING)
+        assertTrue(powRes.isSuccess)
+        assertEquals("৮ × ৫", powRes.steps[0].expressionAfterBn)
+        assertEquals("৮", powRes.steps[0].expectedStepValueBn)
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("8", powRes.steps[0].expectedStepValueBn!!))
+
+        val sqrtRes = MathProblemSolverEngine.solveArithmetic("√১৬ + ৫", SolverMode.LEARNING)
+        assertTrue(sqrtRes.isSuccess)
+        assertEquals("৪ + ৫", sqrtRes.steps[0].expressionAfterBn)
+        assertEquals("৪", sqrtRes.steps[0].expectedStepValueBn)
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("৪", sqrtRes.steps[0].expectedStepValueBn!!))
+
+        val ofRes = MathProblemSolverEngine.solveArithmetic("১৬ ÷ ২ এর ৪", SolverMode.LEARNING)
+        assertTrue(ofRes.isSuccess)
+        assertEquals("১৬ ÷ ৮", ofRes.steps[0].expressionAfterBn)
+        assertEquals("৮", ofRes.steps[0].expectedStepValueBn)
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("৮", ofRes.steps[0].expectedStepValueBn!!))
+
+        val divMulRes = MathProblemSolverEngine.solveArithmetic("১২ ÷ ৩ × ২", SolverMode.LEARNING)
+        assertTrue(divMulRes.isSuccess)
+        assertEquals("৪ × ২", divMulRes.steps[0].expressionAfterBn)
+        assertEquals("৪", divMulRes.steps[0].expectedStepValueBn)
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("4", divMulRes.steps[0].expectedStepValueBn!!))
+
+        val subAddRes = MathProblemSolverEngine.solveArithmetic("২০ - ৫ + ২", SolverMode.LEARNING)
+        assertTrue(subAddRes.isSuccess)
+        assertEquals("১৫ + ২", subAddRes.steps[0].expressionAfterBn)
+        assertEquals("১৫", subAddRes.steps[0].expectedStepValueBn)
+        assertTrue(com.example.ui.screens.isSolverStepAttemptCorrect("১৫", subAddRes.steps[0].expectedStepValueBn!!))
+        assertFalse(com.example.ui.screens.isSolverStepAttemptCorrect("১", subAddRes.steps[0].expectedStepValueBn!!))
+    }
+
+    @Test
     fun testBodmasOfOperatorAndFractionLiterals() {
         // ১৬ ÷ ২ এর ৪ -> ২ এর ৪ = ৮ first, then ১৬ ÷ ৮ = ২
         val r1 = MathProblemSolverEngine.solveArithmetic("১৬ ÷ ২ এর ৪", SolverMode.LEARNING)
@@ -1579,5 +1653,166 @@ class MathProblemSolverUnitTest {
         assertEquals(1, legacyRestored.size)
         assertEquals("ধাপ ১", legacyRestored[0].titleBn)
     }
+
+    // -------------------------------------------------------------
+    // 20. API 24-COMPATIBLE BIGINTEGER FLOOR SQUARE ROOT REGRESSIONS
+    // -------------------------------------------------------------
+    @Test
+    fun testFloorSqrtContractBoundariesAndNegativeInput() {
+        assertEquals(BigInteger.ZERO, floorSqrt(BigInteger.ZERO))
+        assertEquals(BigInteger.ONE, floorSqrt(BigInteger.ONE))
+
+        val expectedSmall = mapOf(
+            2L to 1L,
+            3L to 1L,
+            4L to 2L,
+            5L to 2L,
+            6L to 2L,
+            7L to 2L,
+            8L to 2L,
+            9L to 3L,
+            10L to 3L
+        )
+        for ((input, expected) in expectedSmall) {
+            assertEquals(
+                "floorSqrt($input) mismatch",
+                BigInteger.valueOf(expected),
+                floorSqrt(BigInteger.valueOf(input))
+            )
+        }
+
+        val negativeInputs = listOf(
+            BigInteger.valueOf(-1L),
+            BigInteger.valueOf(-16L),
+            BigInteger("-10000000000000000000000000000000000000000")
+        )
+        for (neg in negativeInputs) {
+            try {
+                floorSqrt(neg)
+                fail("Expected ArithmeticException for negative input $neg")
+            } catch (_: ArithmeticException) {
+                // Expected contract matching BigInteger.sqrt()
+            }
+        }
+    }
+
+    @Test
+    fun testFloorSqrtArbitraryPrecisionBeyondDoubleAndLong() {
+        val k = BigInteger.TEN.pow(25).add(BigInteger.valueOf(7L))
+        val kSquared = k.multiply(k)
+        val kMinusOne = k.subtract(BigInteger.ONE)
+
+        assertEquals(k, floorSqrt(kSquared))
+        assertEquals(kMinusOne, floorSqrt(kSquared.subtract(BigInteger.ONE)))
+        assertEquals(k, floorSqrt(kSquared.add(BigInteger.ONE)))
+
+        // Pure BigInteger verification of floor-sqrt invariant without floating point
+        assertTrue(k.multiply(k) == kSquared)
+        assertTrue(kMinusOne.multiply(kMinusOne) < kSquared.subtract(BigInteger.ONE))
+        assertTrue(k.add(BigInteger.ONE).multiply(k.add(BigInteger.ONE)) > kSquared.add(BigInteger.ONE))
+    }
+
+    @Test
+    fun testSharedMathEngineQuadraticClassificationAndFactorizationPrecision() {
+        // Standard rational vs irrational discriminant classification
+        val rationalQuad = SharedMathEngine.solveQuadratic(1.0, -5.0, 6.0) // Δ = 1
+        assertTrue(rationalQuad.isValidQuadratic)
+        assertTrue(rationalQuad.natureOfRootsBn.contains("মূলদ"))
+        assertTrue(rationalQuad.natureOfRootsBn.contains("Rational"))
+
+        val irrationalQuad = SharedMathEngine.solveQuadratic(1.0, -5.0, 5.0) // Δ = 5
+        assertTrue(irrationalQuad.isValidQuadratic)
+        assertTrue(irrationalQuad.natureOfRootsBn.contains("অমূলদ"))
+        assertTrue(irrationalQuad.natureOfRootsBn.contains("Irrational"))
+
+        // Beyond 53-bit Double precision: exact IEEE 754 Double inputs b = 2^28 + 1 (268435457.0)
+        // Exact Δ = (2^28 + 1)^2 - 4*(2^27 + 0.25) = 2^56 = (2^28)^2 -> rational even though b^2 is 57 bits.
+        val largeExactQuad = SharedMathEngine.solveQuadratic(1.0, 268435457.0, 134217728.25)
+        assertTrue(largeExactQuad.isValidQuadratic)
+        assertTrue(largeExactQuad.natureOfRootsBn.contains("মূলদ"))
+        assertTrue(largeExactQuad.natureOfRootsBn.contains("Rational"))
+
+        // Exact Δ = (2^28 + 1)^2 - 4*(2^27) = 2^56 + 1 (non-square; Double b*b - 4ac rounds to 2^56)
+        val largeIrrationalQuad = SharedMathEngine.solveQuadratic(1.0, 268435457.0, 134217728.0)
+        assertTrue(largeIrrationalQuad.isValidQuadratic)
+        assertTrue(largeIrrationalQuad.natureOfRootsBn.contains("অমূলদ"))
+        assertTrue(largeIrrationalQuad.natureOfRootsBn.contains("Irrational"))
+
+        // Quadratic factorization: Δ = 0, Δ = 1, Δ < 0, non-square Δ > 0, and large Δ > Long.MAX_VALUE
+        val factZeroDisc = SharedMathEngine.factorize("x^2 + 6x + 9") // Δ = 0
+        assertTrue(factZeroDisc.isSuccess)
+        assertTrue(factZeroDisc.factoredFormBn.contains("x + ৩"))
+
+        val factOneDisc = SharedMathEngine.factorize("x^2 + 5x + 6") // Δ = 1
+        assertTrue(factOneDisc.isSuccess)
+        assertTrue(factOneDisc.factoredFormBn.contains("x + ২"))
+        assertTrue(factOneDisc.factoredFormBn.contains("x + ৩"))
+
+        val factNegDisc = SharedMathEngine.factorize("x^2 + 2x + 5") // Δ = -16 < 0
+        assertFalse(factNegDisc.isSuccess)
+        assertTrue(factNegDisc.errorMessageBn?.contains("< ০") == true)
+
+        val factNonSquareDisc = SharedMathEngine.factorize("x^2 + 3x + 1") // Δ = 5 (non-square)
+        assertFalse(factNonSquareDisc.isSuccess)
+        assertTrue(factNonSquareDisc.errorMessageBn?.contains("পূর্ণবর্গ") == true)
+
+        // (x - 10^9)(x + 3*10^9) = x^2 + 2000000000x - 3000000000000000000 -> bigDisc = 1.6e19 > Long.MAX_VALUE
+        val factHugeDisc = SharedMathEngine.factorize("x^2 + 2000000000x - 3000000000000000000")
+        assertTrue(factHugeDisc.isSuccess)
+        assertTrue(factHugeDisc.factoredFormBn.contains("১০০০০০০০০০"))
+        assertTrue(factHugeDisc.factoredFormBn.contains("৩০০০০০০০০০"))
+    }
+
+    @Test
+    fun testSolverAtomicArithmeticEngineExactAndIrrationalSqrt() {
+        val zeroTrace = SolverAtomicArithmeticEngine.evaluate("√0")
+        assertTrue(zeroTrace.isExact)
+        assertEquals(Rational.ZERO, zeroTrace.finalNum.rational)
+
+        val oneTrace = SolverAtomicArithmeticEngine.evaluate("√1")
+        assertTrue(oneTrace.isExact)
+        assertEquals(Rational.ONE, oneTrace.finalNum.rational)
+
+        val intTrace = SolverAtomicArithmeticEngine.evaluate("√144")
+        assertTrue(intTrace.isExact)
+        assertEquals(Rational.of(12), intTrace.finalNum.rational)
+
+        val fracTrace = SolverAtomicArithmeticEngine.evaluate("√(9/16)")
+        assertTrue(fracTrace.isExact)
+        assertEquals(Rational.of(3, 4), fracTrace.finalNum.rational)
+
+        // Large exact rational: ((10^12 + 7)^2) / ((10^12 + 3)^2)
+        // Numerator and denominator are coprime 25-digit integers far beyond Long.MAX_VALUE and Double precision.
+        val largeNumSquare = BigInteger("1000000000007").pow(2)
+        val largeDenSquare = BigInteger("1000000000003").pow(2)
+        val largeFracTrace = SolverAtomicArithmeticEngine.evaluate("√($largeNumSquare/$largeDenSquare)")
+        assertTrue(largeFracTrace.isExact)
+        assertEquals(
+            Rational(BigInteger("1000000000007"), BigInteger("1000000000003")),
+            largeFracTrace.finalNum.rational
+        )
+
+        // Non-square numerator or denominator falls back to approximate irrational path
+        val nonSquareNum = SolverAtomicArithmeticEngine.evaluate("√(2/9)")
+        assertFalse(nonSquareNum.isExact)
+        assertNull(nonSquareNum.finalNum.rational)
+        assertEquals(kotlin.math.sqrt(2.0 / 9.0), nonSquareNum.finalNum.doubleVal, 1e-9)
+
+        val nonSquareDen = SolverAtomicArithmeticEngine.evaluate("√(4/3)")
+        assertFalse(nonSquareDen.isExact)
+        assertNull(nonSquareDen.finalNum.rational)
+        assertEquals(kotlin.math.sqrt(4.0 / 3.0), nonSquareDen.finalNum.doubleVal, 1e-9)
+
+        // Negative operands preserve DomainValidationException
+        for (expr in listOf("√(-9)", "√(-9/16)")) {
+            try {
+                SolverAtomicArithmeticEngine.evaluate(expr)
+                fail("Expected DomainValidationException for $expr")
+            } catch (_: SolverAtomicArithmeticEngine.DomainValidationException) {
+                // Expected real-domain validation rejection
+            }
+        }
+    }
 }
+
 

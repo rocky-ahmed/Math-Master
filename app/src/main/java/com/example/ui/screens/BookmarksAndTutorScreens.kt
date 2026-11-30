@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkRemove
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Check
@@ -51,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -62,6 +64,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.model.BookmarkEntity
 import com.example.math.BengaliNumberFormatter
 import com.example.math.BookCurriculumRepository
 import com.example.math.BookId
@@ -143,44 +146,18 @@ fun BookmarksScreen(
                     val isBookPagePdfAvailable = remember(appContext, bookPageTarget) {
                         bookPageTarget?.first?.let { isOfflinePdfAssetAvailable(appContext, it) } ?: true
                     }
+                    val categoryMeta = remember(bm.category, isBookPagePdfAvailable) {
+                        resolveBookmarkCategoryUiMeta(bm.category, isBookPagePdfAvailable)
+                    }
                     ElevatedCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                // Navigate to corresponding section if applicable
-                                when (bm.category) {
-                                    "TABLE" -> {
-                                        val num = bm.id.removePrefix("table_").toIntOrNull() ?: 1
-                                        viewModel.openTable(num)
-                                    }
-                                    "FORMULA" -> {
-                                        if (bm.id.startsWith("book_formula_")) {
-                                            val rawFormulaId = bm.id.removePrefix("book_formula_")
-                                            val matchingChapter = BookCurriculumRepository.getAllChapters().firstOrNull { ch ->
-                                                ch.formulas.any { it.id == rawFormulaId }
-                                            }
-                                            if (matchingChapter != null) {
-                                                viewModel.openBookChapter(matchingChapter.bookId, matchingChapter.chapterNumber)
-                                            } else {
-                                                viewModel.openBookHub()
-                                            }
-                                        } else {
-                                            viewModel.openFormula(bm.id)
-                                        }
-                                    }
-                                    "FORMULA_LIBRARY" -> viewModel.openLibraryFormulaFromBookmark(bm.id)
-                                    "PRIME" -> viewModel.navigateTo(Screen.Primes)
-                                    "SQUARE_CUBE" -> viewModel.navigateTo(Screen.SquaresCubes)
-                                    "NUMBER_SYSTEM" -> viewModel.navigateTo(Screen.NumberSystem)
-                                    "SOLVER", "PROBLEM_SOLVER" -> viewModel.navigateTo(Screen.ProblemSolver)
-                                    "BOOK_PAGE" -> {
-                                        val target = bookPageTarget
-                                        if (target != null) {
-                                            viewModel.openBookPdfReader(target.first, target.second)
-                                        }
-                                    }
-                                    "BCS_PREP" -> viewModel.navigateTo(Screen.BcsPreparation)
-                                }
+                            .clickable(enabled = categoryMeta.isNavigable) {
+                                navigateBookmarkSafely(
+                                    bookmark = bm,
+                                    bookPageTarget = bookPageTarget,
+                                    viewModel = viewModel
+                                )
                             }
                             .testTag("bookmark_item_${bm.id}"),
                         shape = RoundedCornerShape(14.dp),
@@ -196,37 +173,22 @@ fun BookmarksScreen(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer,
+                                color = if (categoryMeta.isNavigable) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                },
                                 modifier = Modifier.size(44.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    val icon = when (bm.category) {
-                                        "TABLE" -> Icons.AutoMirrored.Filled.MenuBook
-                                        "PRIME" -> Icons.Default.LooksOne
-                                        "SQUARE_CUBE" -> Icons.Default.Straighten
-                                        "FORMULA_LIBRARY" -> Icons.Default.School
-                                        "NUMBER_SYSTEM" -> Icons.Default.Functions
-                                        "SOLVER", "PROBLEM_SOLVER" -> Icons.Default.Calculate
-                                        "BOOK_PAGE" -> if (isBookPagePdfAvailable) {
-                                            Icons.Default.PictureAsPdf
-                                        } else {
-                                            Icons.AutoMirrored.Filled.MenuBook
-                                        }
-                                        "BCS_PREP" -> Icons.Default.School
-                                        else -> Icons.Default.Functions
-                                    }
                                     Icon(
-                                        imageVector = icon,
-                                        contentDescription = if (bm.category == "BOOK_PAGE") {
-                                            if (isBookPagePdfAvailable) {
-                                                "মূল পিডিএফ পৃষ্ঠা খুলুন"
-                                            } else {
-                                                "ডিজিটাল পাঠ্যবই কনটেন্ট খুলুন (মূল PDF অনুপলব্ধ)"
-                                            }
+                                        imageVector = categoryMeta.icon,
+                                        contentDescription = categoryMeta.iconContentDescription,
+                                        tint = if (categoryMeta.isNavigable) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
                                         } else {
-                                            null
-                                        },
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                            MaterialTheme.colorScheme.onSecondaryContainer
+                                        }
                                     )
                                 }
                             }
@@ -234,8 +196,24 @@ fun BookmarksScreen(
                             Spacer(modifier = Modifier.width(14.dp))
 
                             Column(modifier = Modifier.weight(1f)) {
+                                if (categoryMeta.fallbackNoteBn != null) {
+                                    Surface(
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = MaterialTheme.colorScheme.secondaryContainer,
+                                        modifier = Modifier.padding(bottom = 4.dp)
+                                    ) {
+                                        Text(
+                                            text = categoryMeta.labelBn,
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            modifier = Modifier
+                                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                                .testTag("bookmark_unknown_category_badge_${bm.id}")
+                                        )
+                                    }
+                                }
                                 Text(
-                                    text = bm.titleBn,
+                                    text = bm.titleBn.ifBlank { "সংরক্ষিত বুকমার্ক" },
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
@@ -256,6 +234,15 @@ fun BookmarksScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                     maxLines = 2
                                 )
+                                if (categoryMeta.fallbackNoteBn != null) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = categoryMeta.fallbackNoteBn,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.testTag("bookmark_unknown_category_note_${bm.id}")
+                                    )
+                                }
                             }
 
                             IconButton(
@@ -500,5 +487,210 @@ fun PracticeTutorScreen(
                 }
             }
         }
+    }
+}
+
+internal enum class BookmarkCategoryResolution(
+    val canonicalCategory: String?,
+    val labelBn: String,
+    val isSupported: Boolean
+) {
+    TABLE("TABLE", "নামতা", true),
+    PRIME("PRIME", "মৌলিক সংখ্যা", true),
+    SQUARE_CUBE("SQUARE_CUBE", "বর্গ ও ঘন", true),
+    FORMULA("FORMULA", "গাণিতিক সূত্র", true),
+    FORMULA_LIBRARY("FORMULA_LIBRARY", "ফর্মুলা লাইব্রেরি", true),
+    NUMBER_SYSTEM("NUMBER_SYSTEM", "বাস্তব সংখ্যা", true),
+    SOLVER("SOLVER", "সমস্যা সমাধান", true),
+    PROBLEM_SOLVER("PROBLEM_SOLVER", "সমস্যা সমাধান", true),
+    BOOK_PAGE("BOOK_PAGE", "পাঠ্যবই পৃষ্ঠা", true),
+    BCS_PREP("BCS_PREP", "বিসিএস প্রস্তুতি", true),
+    UNKNOWN(null, "অজানা বিভাগ", false)
+}
+
+internal data class BookmarkCategoryUiMeta(
+    val resolution: BookmarkCategoryResolution,
+    val labelBn: String,
+    val icon: ImageVector,
+    val iconContentDescription: String?,
+    val isNavigable: Boolean,
+    val fallbackNoteBn: String?
+)
+
+internal fun resolveBookmarkCategory(category: String): BookmarkCategoryResolution =
+    when (category) {
+        "TABLE" -> BookmarkCategoryResolution.TABLE
+        "PRIME" -> BookmarkCategoryResolution.PRIME
+        "SQUARE_CUBE" -> BookmarkCategoryResolution.SQUARE_CUBE
+        "FORMULA" -> BookmarkCategoryResolution.FORMULA
+        "FORMULA_LIBRARY" -> BookmarkCategoryResolution.FORMULA_LIBRARY
+        "NUMBER_SYSTEM" -> BookmarkCategoryResolution.NUMBER_SYSTEM
+        "SOLVER" -> BookmarkCategoryResolution.SOLVER
+        "PROBLEM_SOLVER" -> BookmarkCategoryResolution.PROBLEM_SOLVER
+        "BOOK_PAGE" -> BookmarkCategoryResolution.BOOK_PAGE
+        "BCS_PREP" -> BookmarkCategoryResolution.BCS_PREP
+        else -> BookmarkCategoryResolution.UNKNOWN
+    }
+
+internal fun resolveBookmarkCategoryUiMeta(
+    category: String,
+    isBookPagePdfAvailable: Boolean = true
+): BookmarkCategoryUiMeta {
+    val resolution = resolveBookmarkCategory(category)
+    return when (resolution) {
+        BookmarkCategoryResolution.TABLE -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.AutoMirrored.Filled.MenuBook,
+            iconContentDescription = null,
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.PRIME -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.Default.LooksOne,
+            iconContentDescription = null,
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.SQUARE_CUBE -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.Default.Straighten,
+            iconContentDescription = null,
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.FORMULA -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.Default.Functions,
+            iconContentDescription = null,
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.FORMULA_LIBRARY -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.Default.School,
+            iconContentDescription = null,
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.NUMBER_SYSTEM -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.Default.Functions,
+            iconContentDescription = null,
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.SOLVER,
+        BookmarkCategoryResolution.PROBLEM_SOLVER -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.Default.Calculate,
+            iconContentDescription = null,
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.BOOK_PAGE -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = if (isBookPagePdfAvailable) {
+                Icons.Default.PictureAsPdf
+            } else {
+                Icons.AutoMirrored.Filled.MenuBook
+            },
+            iconContentDescription = if (isBookPagePdfAvailable) {
+                "মূল পিডিএফ পৃষ্ঠা খুলুন"
+            } else {
+                "ডিজিটাল পাঠ্যবই কনটেন্ট খুলুন (মূল PDF অনুপলব্ধ)"
+            },
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.BCS_PREP -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.Default.School,
+            iconContentDescription = null,
+            isNavigable = true,
+            fallbackNoteBn = null
+        )
+        BookmarkCategoryResolution.UNKNOWN -> BookmarkCategoryUiMeta(
+            resolution = resolution,
+            labelBn = resolution.labelBn,
+            icon = Icons.Default.Bookmark,
+            iconContentDescription = "অজানা বুকমার্ক বিভাগ",
+            isNavigable = false,
+            fallbackNoteBn = "অজানা বিভাগ • সরাসরি নেভিগেশন সমর্থিত নয়"
+        )
+    }
+}
+
+internal fun navigateBookmarkSafely(
+    bookmark: BookmarkEntity,
+    bookPageTarget: Pair<BookId, Int>?,
+    viewModel: MathViewModel
+): Boolean {
+    return when (resolveBookmarkCategory(bookmark.category)) {
+        BookmarkCategoryResolution.TABLE -> {
+            val num = bookmark.id.removePrefix("table_").toIntOrNull() ?: 1
+            viewModel.openTable(num)
+            true
+        }
+        BookmarkCategoryResolution.FORMULA -> {
+            if (bookmark.id.startsWith("book_formula_")) {
+                val rawFormulaId = bookmark.id.removePrefix("book_formula_")
+                val matchingChapter = BookCurriculumRepository.getAllChapters().firstOrNull { ch ->
+                    ch.formulas.any { it.id == rawFormulaId }
+                }
+                if (matchingChapter != null) {
+                    viewModel.openBookChapter(matchingChapter.bookId, matchingChapter.chapterNumber)
+                } else {
+                    viewModel.openBookHub()
+                }
+            } else {
+                viewModel.openFormula(bookmark.id)
+            }
+            true
+        }
+        BookmarkCategoryResolution.FORMULA_LIBRARY -> {
+            viewModel.openLibraryFormulaFromBookmark(bookmark.id)
+            true
+        }
+        BookmarkCategoryResolution.PRIME -> {
+            viewModel.navigateTo(Screen.Primes)
+            true
+        }
+        BookmarkCategoryResolution.SQUARE_CUBE -> {
+            viewModel.navigateTo(Screen.SquaresCubes)
+            true
+        }
+        BookmarkCategoryResolution.NUMBER_SYSTEM -> {
+            viewModel.navigateTo(Screen.NumberSystem)
+            true
+        }
+        BookmarkCategoryResolution.SOLVER,
+        BookmarkCategoryResolution.PROBLEM_SOLVER -> {
+            viewModel.navigateTo(Screen.ProblemSolver)
+            true
+        }
+        BookmarkCategoryResolution.BOOK_PAGE -> {
+            val target = bookPageTarget
+            if (target != null) {
+                viewModel.openBookPdfReader(target.first, target.second)
+                true
+            } else {
+                false
+            }
+        }
+        BookmarkCategoryResolution.BCS_PREP -> {
+            viewModel.navigateTo(Screen.BcsPreparation)
+            true
+        }
+        BookmarkCategoryResolution.UNKNOWN -> false
     }
 }

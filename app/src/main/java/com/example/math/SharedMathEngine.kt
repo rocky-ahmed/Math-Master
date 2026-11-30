@@ -336,6 +336,31 @@ data class SimplificationResult(
 )
 
 /**
+ * Computes the exact integer floor square root `floor(sqrt(n))` for a non-negative [BigInteger]
+ * using integer Newton-Heron iteration, compatible with Android API 24+ without floating-point conversion.
+ *
+ * @throws ArithmeticException if [n] is negative.
+ */
+internal fun floorSqrt(n: BigInteger): BigInteger {
+    if (n < BigInteger.ZERO) {
+        throw ArithmeticException("Negative BigInteger")
+    }
+    if (n == BigInteger.ZERO || n == BigInteger.ONE) {
+        return n
+    }
+
+    var x = BigInteger.ONE.shiftLeft((n.bitLength() + 1) ushr 1)
+
+    while (true) {
+        val y = x.add(n.divide(x)).shiftRight(1)
+        if (y >= x) {
+            return x
+        }
+        x = y
+    }
+}
+
+/**
  * Shared Mathematical Engine providing validated number theory, exact rationals,
  * quadratic & algebraic solvers, radical simplification, and answer verification.
  */
@@ -516,7 +541,7 @@ object SharedMathEngine {
     private fun isBigIntPerfectSquare(n: BigInteger): Boolean {
         if (n < BigInteger.ZERO) return false
         if (n == BigInteger.ZERO || n == BigInteger.ONE) return true
-        val root = n.sqrt()
+        val root = floorSqrt(n)
         return root.multiply(root) == n
     }
 
@@ -918,7 +943,7 @@ object SharedMathEngine {
                     errorMessageBn = "নিশ্চায়ক Δ = b² − 4ac = ${BengaliNumberFormatter.toBn(bigDisc.toString())} < ০ হওয়ায় বাস্তব মূলদ সংখ্যায় রাশিটির রৈখিক উৎপাদক সম্ভব নয়।"
                 )
             }
-            val bigSqrtD = bigDisc.sqrt()
+            val bigSqrtD = floorSqrt(bigDisc)
             if (bigSqrtD.multiply(bigSqrtD) != bigDisc) {
                 return FactorizationResult(
                     isSuccess = false,

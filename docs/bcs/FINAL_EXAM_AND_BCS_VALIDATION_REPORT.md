@@ -1,25 +1,32 @@
 # Math Master — Final Exam and BCS Validation Report
 
-**Scope**: Quiz & Exam Engine (`QuizModels.kt`, `ExamEngineModels.kt`), BCS Preparation Module (`BcsExamProfileModels.kt`, `BcsPreparationModels.kt`, `BcsCurriculumAndGuideRepository.kt`), Negative Marking (`BUG-01`), Weak Topic Diagnostics (`BUG-34`), Timer & Draft Integrity (`BUG-04`, `BUG-14`, `BUG-33`), and Multi-Profile Persistence & Mistake Sync (`BUG-05`, `BUG-06`, `BUG-13`, `BUG-20`, `BUG-21`, `BUG-32`).
+> **Current Source-of-Truth Update (Packet A / BCS-GC-02 / Packet B-06 Reconciliation):**
+> - **Room `v11` (`BCS-GC-02`):** `bcs_goal_credit_records` (`MIGRATION_10_11`) provides durable idempotent BCS study-goal accounting (`F4-02`, `F4-05`).
+> - **Packet A Hardening (`A-04`, `A-06`):** `recordBcsTopicProgress` executes under a dedicated concurrency lock (`A-04`), and `finishQuizSession` coordinates in-flight immediate-feedback answers and pending drafts (`A-06`).
+
+**Scope**: Quiz & Exam Engine (`QuizModels.kt`, `ExamEngineModels.kt`), BCS Preparation Module (`BcsExamProfileModels.kt`, `BcsPreparationModels.kt`, `BcsCurriculumAndGuideRepository.kt`), Negative Marking (`BUG-01`), Weak Topic Diagnostics (`BUG-34`), Timer & Draft Integrity (`BUG-04`, `BUG-14`, `BUG-33`, `A-06`), and Multi-Profile Persistence & Mistake Sync (`BUG-05`, `BUG-06`, `BUG-13`, `BUG-20`, `BUG-21`, `BUG-32`, `A-04`, `BCS-GC-02`).
 
 ---
 
 ## 1. Quiz & Exam Engine Validation
 
-### 1.1 Exam Presets & Question Generation (`ExamEngineModels.kt`, `QuizModels.kt`, `BUG-02`, `BUG-16`)
-- **8 Exam Presets Verified**:
-  1. `QUICK_TEST` (১০ প্রশ্ন • ১০ মিনিট)
-  2. `STANDARD_TEST` (২০ প্রশ্ন • ২০ মিনিট)
-  3. `FULL_MODEL_TEST` (৩০ প্রশ্ন • ৩০ মিনিট)
-  4. `PRACTICE_EXAM` (আনলিমিটেড/আনটাইমড অনুশীলন)
-  5. `BCS_PRELIMINARY_MOCK` (বিসিএস প্রিলিমিনারি মক — গাণিতিক যুক্তি ও মানসিক দক্ষতা)
-  6. `BANK_JOB_MATH` (ব্যাংক জব ম্যাথ মক)
-  7. `PRIMARY_NTRCA_EXAM` (প্রাইমারি ও শিক্ষক নিবন্ধন মক)
-  8. `WEAK_TOPIC_DRILL` (দুর্বল টপিক ফোকাসড ড্রিল)
+### 1.1 Exam Presets, Topics & Question Generation (`ExamEngineModels.kt`, `QuizModels.kt`, `BUG-02`, `BUG-16`)
+- **`9` `ExamPresetType` Presets Verified (`ExamEngineModels.kt`)**:
+  1. `QUICK_TEST`
+  2. `TOPIC_TEST`
+  3. `MIXED_TEST`
+  4. `TIMED_MOCK`
+  5. `FULL_LENGTH_MOCK`
+  6. `BCS_PRELIMINARY_MOCK`
+  7. `CUSTOM_EXAM`
+  8. `PRACTICE_EXAM`
+  9. `REVIEW_INCORRECT`
+- **`8` `QuizTopic` Areas Verified (`QuizModels.kt`)**:
+  - `MULTIPLICATION`, `PRIMES`, `SQUARES_CUBES`, `ALGEBRA`, `ARITHMETIC_PERCENTAGE`, `NUMBER_SYSTEM_DIVISIBILITY`, `GEOMETRY_MENSURATION`, `MIXED_CHALLENGE`.
 - **3 Question Formats Verified (`BUG-16`)**:
   - `MCQ` (4 distinct options with verified `correctIndex in 0..3`)
   - `TRUE_FALSE` (2 options: `"সত্য (True)"`, `"মিথ্যা (False)"` with `correctIndex in 0..1`)
-  - `NUMERICAL` (Keypad input with guaranteed numeric `correctAnswerText` validated via `SharedMathEngine.isAnswerCorrect`)
+  - `NUMERICAL` (Keypad input with guaranteed numeric `correctAnswerText` validated via `SharedMathEngine.isAnswerCorrect`, isolated from boolean tokens per `A-01`)
 
 ### 1.2 Timer, Auto-Submit & Draft Integrity (`BUG-04`, `BUG-14`, `BUG-33` Verified)
 - **Timed Modes** (`QuizMode.TIMED` and timed `ExamConfig` presets):
@@ -51,9 +58,11 @@
 5. **51st Special BCS (`BCS_51ST_SPECIAL_2026`)** — বিশেষ বিসিএস (১০ গণিত + ১০ মানসিক দক্ষতা = ২০ নম্বর)
 6. **Legacy 35th–49th BCS Preliminary (`BCS_LEGACY_35_TO_49_PRELIM`)** — ৩০ নম্বর প্রিলিমিনারি (১৫ গণিত + ১৫ মানসিক দক্ষতা)
 
-### 2.2 Question Bank, 50 Topic Guides & Multi-Profile Isolation (`BUG-06`, `BUG-13`, `BUG-20`, `BUG-21`, `BUG-32`)
-- **Question Bank**: `1,060+` curated questions (`560` Mathematical Reasoning across 12 syllabus units + `500` Mental Ability across 6 categories), plus `90+` Historical BCS Archive questions (10th–49th BCS) and `24` Written Constructed-Response problems.
-- **50 Study Guides**: Every syllabus unit and mental ability category includes concept summaries, key formulas, worked examples, BCS shortcuts, common traps, and quick practice links.
-- **Profile-Scoped Persistence & Canonical Mistake Sync (`BUG-13`, `BUG-20`, `BUG-21`, `BUG-32` Verified)**:
-  - `bcs_topic_progress`, `bcs_mistake_notebook`, and `bcs_study_goals` are scoped by `examProfileId` (`"$examProfileId::$id"`), preventing cross-profile data overwrites while deduplicating `rawTopicId` counts on the Hub and Dashboard (`BUG-13`, `BUG-20`, `BUG-21`).
-  - `MathRepository.extractCanonicalBcsQuestionId()` strips mode-specific prefixes (`bcs_exam_`, `bcs_prev_`, `bcs_mistake_retry_`, `bcs_ma_exam_`) and `_rep_` suffixes so retrying a question in `MISTAKE_PRACTICE` or Question Bank resolves the canonical mistake across both `bcs_mistake_notebook` and `unified_mistake_notebook` (`BUG-32`).
+### 2.2 Curated Archive, Guides & Multi-Profile Isolation (`BcsPreparationModels.kt`, `BcsCurriculumAndGuideRepository.kt`, `BUG-06`, `BUG-13`, `BUG-20`, `BUG-21`, `BUG-32`, `A-04`, `BCS-GC-02`)
+- **Verified Codebase Curriculum & Question Counts**:
+  - **`2` `BcsSyllabusVersion`s**, **`5` `BcsSyllabusUnit`s**, **`9` `BcsMathDomain`s**, **`14` `BcsPracticeMode`s**, and **`6` `BcsMentalAbilityCategory`s**.
+  - **`40` `BcsMathQuestion`s** (`22` verified previous BCS archive questions + `18` syllabus-aligned practice questions) + **`12` `BcsMentalAbilityQuestion`s** *(supplemented by procedural/dynamic question generation during sessions)*.
+  - **`11` `BcsTopicGuideLesson`s** + **`6` `BcsMentalAbilityCategoryGuide`s**, providing concept summaries, key formulas, worked examples, BCS shortcuts, common traps, and quick practice links.
+- **Profile-Scoped Persistence & Canonical Mistake Sync (`BUG-13`, `BUG-20`, `BUG-21`, `BUG-32`, `A-04`, `BCS-GC-02` Verified)**:
+  - `bcs_topic_progress`, `bcs_mistake_notebook`, `bcs_study_goals`, and `bcs_goal_credit_records` (`v11`) are scoped by `examProfileId` (`"$examProfileId::$id"`), with mutex-serialized progress writes (`A-04`), durable `PENDING`/`CREDITED` goal accounting (`BCS-GC-02`), and `rawTopicId` Hub/Dashboard deduplication (`BUG-13`, `BUG-20`, `BUG-21`).
+  - `MathRepository.extractCanonicalBcsQuestionId()` strips mode-specific prefixes (`bcs_exam_`, `bcs_prev_`, `bcs_mistake_retry_`, `bcs_ma_exam_`) and `_rep_` suffixes so retrying a question resolves the canonical mistake across both `bcs_mistake_notebook` and `unified_mistake_notebook` (`BUG-32`, `F4-03` single canonical key `"BCS_${activeBcsProfileId}_$canonicalRawBcsId"`).

@@ -1,0 +1,43 @@
+Calculating task graph as no cached configuration is available for tasks: :app:testDebugUnitTest --tests com.example.ExampleRobolectricTest.verify MainActivity launches without crash --tests com.example.ExampleRobolectricTest.verify BookViewModel navigation search practice and interactive labs --tests com.example.ExampleRobolectricTest.regression BUG-01 book mistake spaced revision id normalization and unresolve toggle --tests com.example.ExampleRobolectricTest.regression BUG-02 bookmarks routing for BOOK_PAGE, BCS_PREP, and book_formula items --tests com.example.ExampleRobolectricTest.regression BUG-03 BCS exam profile cold-start restoration and BUG-04 bookId lesson progress isolation --tests com.example.ExampleRobolectricTest.adversarial Visual Math 2_0 duplicate checkpoint guard and 24-bit EGL depth fallback --tests com.example.ExampleRobolectricTest.regression BUG-80 Daily Study Goal persists across new calendar days and syncs between Home Timer and Dashboard --tests com.example.ExampleRobolectricTest.regression BUG-83 unresolving Book mistake syncs unified_mistake_notebook and submitBookPracticeAnswer guards blank input --tests com.example.ExampleRobolectricTest.regression BUG-81 Study Timer 2_0 midnight date rollover resets daily counters cleanly
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:kspDebugUnitTestKotlin
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 1m 34s
+33 actionable tasks: 3 executed, 30 up-to-date
+Configuration cache entry stored.

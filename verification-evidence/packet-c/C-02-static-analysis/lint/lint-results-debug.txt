@@ -1,0 +1,402 @@
+/app/applet/app/src/main/java/com/example/math/BcsGoalCreditModels.kt:197: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        prefs.edit().putBoolean("$ORIGIN_KEY_PREFIX$attemptId", true).commit()
+                                                                      ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+/app/applet/app/src/main/java/com/example/math/ExamEngineModels.kt:332: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+                "নেগেটিভ মার্কিংয়ের কারণে আপনার ${String.format("%.2f", negativeDeducted)} নম্বর কাটা গেছে। অনিশ্চিত প্রশ্নে অনুমান না করে নিশ্চিত প্রশ্নে মনোযোগ দিন।"
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/screens/QuizzesScreen.kt:920: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+                                            text = "সঠিক: ${attempt.correctCount.toBengaliDigits()} • ভুল: ${attempt.wrongCount.toBengaliDigits()} • উত্তরহীন: ${attempt.unansweredCount.toBengaliDigits()} • চূড়ান্ত নম্বর: ${String.format("%.2f", attempt.finalScore)}",
+                                                                                                                                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/screens/QuizzesScreen.kt:1031: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+                            "সতর্কতা: প্রতিটি ভুল উত্তরের জন্য ${String.format("%.2f", session.examConfig.negativeMarksPerWrong)} নম্বর কর্তন হবে।",
+                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/screens/QuizzesScreen.kt:1698: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+                                    String.format("%.2f / %.0f", detailed.finalScore, detailed.totalPossibleMarks),
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/screens/QuizzesScreen.kt:1705: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+                                    "-${String.format("%.2f", detailed.negativeMarksDeducted)}",
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DefaultLocale":
+   Calling String#toLowerCase() or #toUpperCase() without specifying an
+   explicit locale is a common source of bugs. The reason for that is that
+   those methods will use the current locale on the user's device, and even
+   though the code appears to work correctly when you are developing the app,
+   it will fail in some locales. For example, in the Turkish locale, the
+   uppercase replacement for i is not I.
+
+   If you want the methods to just perform ASCII replacement, for example to
+   convert an enum name, call String#toUpperCase(Locale.ROOT) instead. If you
+   really want to use the current locale, call
+   String#toUpperCase(Locale.getDefault()) instead.
+
+   https://developer.android.com/reference/java/util/Locale.html#default_locale
+
+/app/applet/app/src/main/java/com/example/math/SharedMathEngine.kt:519: Error: Call requires API level 33 (current min is 24): java.math.BigInteger#sqrt [NewApi]
+        val root = n.sqrt()
+                     ~~~~
+/app/applet/app/src/main/java/com/example/math/SharedMathEngine.kt:921: Error: Call requires API level 33 (current min is 24): java.math.BigInteger#sqrt [NewApi]
+            val bigSqrtD = bigDisc.sqrt()
+                                   ~~~~
+/app/applet/app/src/main/java/com/example/math/SolverAtomicArithmeticEngine.kt:855: Error: Call requires API level 33 (current min is 24): java.math.BigInteger#sqrt [NewApi]
+            val numSqrt = rat.simplifiedNumerator.sqrt()
+                                                  ~~~~
+/app/applet/app/src/main/java/com/example/math/SolverAtomicArithmeticEngine.kt:856: Error: Call requires API level 33 (current min is 24): java.math.BigInteger#sqrt [NewApi]
+            val denSqrt = rat.simplifiedDenominator.sqrt()
+                                                    ~~~~
+
+   Explanation for issues of type "NewApi":
+   This check scans through all the Android API calls in the application and
+   warns about any calls that are not available on all versions targeted by
+   this application (according to its minimum SDK attribute in the manifest).
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+   If you are deliberately setting android: attributes in style definitions,
+   make sure you place this in a values-vNN folder in order to avoid running
+   into runtime conflicts on certain devices where manufacturers have added
+   custom attributes whose ids conflict with the new ones on later platforms.
+
+   Similarly, you can use tools:targetApi="11" in an XML file to indicate that
+   the element will only be inflated in an adequate context.
+
+/app/applet/app/src/main/AndroidManifest.xml:17: Warning: Redundant label can be removed [RedundantLabel]
+            android:label="@string/app_name"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "RedundantLabel":
+   When an activity does not have a label attribute, it will use the one from
+   the application tag. Since the application has already specified the same
+   label, the label on this activity can be omitted.
+
+/app/applet/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.3.1 is available: 9.9.3 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/gradle/libs.versions.toml:2: Warning: A newer version of com.android.application than 9.1.1 is available: 9.5.3 [AndroidGradlePluginVersion]
+agp = "9.1.1"
+      ~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/app/applet/gradle/libs.versions.toml:3: Warning: A newer version of androidx.core:core-ktx than 1.18.0 is available: 1.19.1 [GradleDependency]
+coreKtx = "1.18.0"
+          ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:7: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycleRuntimeKtx = "2.8.7"
+                      ~~~~~~~
+/app/applet/gradle/libs.versions.toml:8: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycleViewmodelCompose = "2.8.7"
+                            ~~~~~~~
+/app/applet/gradle/libs.versions.toml:9: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+lifecycleRuntimeCompose = "2.8.7"
+                          ~~~~~~~
+/app/applet/gradle/libs.versions.toml:10: Warning: A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.0 [GradleDependency]
+activityCompose = "1.10.1"
+                  ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:12: Warning: A newer version of androidx.compose:compose-bom than 2024.09.00 is available: 2026.11.01 [GradleDependency]
+composeBom = "2024.09.00"
+             ~~~~~~~~~~~~
+/app/applet/gradle/libs.versions.toml:14: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.9 is available: 2.10.2 [GradleDependency]
+navigationCompose = "2.8.9"
+                    ~~~~~~~
+/app/applet/gradle/libs.versions.toml:15: Warning: A newer version of androidx.room:room-runtime than 2.7.0 is available: 2.8.5 [GradleDependency]
+roomRuntime = "2.7.0"
+              ~~~~~~~
+/app/applet/gradle/libs.versions.toml:16: Warning: A newer version of androidx.room:room-ktx than 2.7.0 is available: 2.8.5 [GradleDependency]
+roomKtx = "2.7.0"
+          ~~~~~~~
+/app/applet/gradle/libs.versions.toml:17: Warning: A newer version of androidx.room:room-compiler than 2.7.0 is available: 2.8.5 [GradleDependency]
+roomCompiler = "2.7.0"
+               ~~~~~~~
+/app/applet/gradle/libs.versions.toml:19: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
+core = "1.6.1"
+       ~~~~~~~
+/app/applet/gradle/libs.versions.toml:20: Warning: A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0 [GradleDependency]
+runner = "1.6.2"
+         ~~~~~~~
+/app/applet/gradle/libs.versions.toml:27: Warning: A newer version of com.google.android.gms:play-services-location than 21.3.0 is available: 21.4.0 [GradleDependency]
+playServicesLocation = "21.3.0"
+                       ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:28: Warning: A newer version of androidx.camera:camera-camera2 than 1.5.0 is available: 1.7.0 [GradleDependency]
+cameraCamera2 = "1.5.0"
+                ~~~~~~~
+/app/applet/gradle/libs.versions.toml:29: Warning: A newer version of androidx.camera:camera-lifecycle than 1.5.0 is available: 1.7.0 [GradleDependency]
+cameraLifecycle = "1.5.0"
+                  ~~~~~~~
+/app/applet/gradle/libs.versions.toml:30: Warning: A newer version of androidx.camera:camera-view than 1.5.0 is available: 1.7.0 [GradleDependency]
+cameraView = "1.5.0"
+             ~~~~~~~
+/app/applet/gradle/libs.versions.toml:31: Warning: A newer version of androidx.camera:camera-core than 1.5.0 is available: 1.7.0 [GradleDependency]
+cameraCore = "1.5.0"
+             ~~~~~~~
+/app/applet/gradle/libs.versions.toml:36: Warning: A newer version of androidx.datastore:datastore-preferences than 1.1.7 is available: 1.3.0 [GradleDependency]
+datastorePreferences = "1.1.7"
+                       ~~~~~~~
+/app/applet/gradle/libs.versions.toml:38: Warning: A newer version of com.google.firebase:firebase-bom than 34.17.0 is available: 35.2.0 [GradleDependency]
+firebaseBom = "34.17.0"
+              ~~~~~~~~~
+/app/applet/gradle/libs.versions.toml:40: Warning: A newer version of com.google.gms.google-services than 4.5.0 is available: 4.6.0 [GradleDependency]
+googleServices = "4.5.0"
+                 ~~~~~~~
+/app/applet/gradle/libs.versions.toml:41: Warning: A newer version of androidx.credentials:credentials than 1.5.0 is available: 1.6.0 [GradleDependency]
+credentials = "1.5.0"
+              ~~~~~~~
+/app/applet/gradle/libs.versions.toml:41: Warning: A newer version of androidx.credentials:credentials-play-services-auth than 1.5.0 is available: 1.6.0 [GradleDependency]
+credentials = "1.5.0"
+              ~~~~~~~
+/app/applet/gradle/libs.versions.toml:42: Warning: A newer version of com.google.android.libraries.identity.googleid:googleid than 1.1.1 is available: 1.2.1 [GradleDependency]
+googleid = "1.1.1"
+           ~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/app/applet/gradle/libs.versions.toml:11: Warning: A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.10 is available: 2.4.21 [NewerVersionAvailable]
+kotlin = "2.2.10"
+         ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:18: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-test than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+kotlinxCoroutinesTest = "1.10.2"
+                        ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:22: Warning: A newer version of com.squareup.retrofit2:retrofit than 2.12.0 is available: 3.0.0 [NewerVersionAvailable]
+retrofit = "2.12.0"
+           ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:23: Warning: A newer version of com.squareup.retrofit2:converter-moshi than 2.12.0 is available: 3.0.0 [NewerVersionAvailable]
+converterMoshi = "2.12.0"
+                 ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:24: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+kotlinxCoroutinesAndroid = "1.10.2"
+                           ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:25: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-core than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+kotlinxCoroutinesCore = "1.10.2"
+                        ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:32: Warning: A newer version of com.squareup.okhttp3:logging-interceptor than 4.10.0 is available: 5.5.1 [NewerVersionAvailable]
+loggingInterceptor = "4.10.0"
+                     ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:33: Warning: A newer version of com.squareup.okhttp3:okhttp than 4.10.0 is available: 5.5.1 [NewerVersionAvailable]
+okhttp = "4.10.0"
+         ~~~~~~~~
+/app/applet/gradle/libs.versions.toml:37: Warning: A newer version of org.robolectric:robolectric than 4.16.1 is available: 4.18.1 [NewerVersionAvailable]
+robolectric = "4.16.1"
+              ~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/app/applet/app/src/main/res/values/colors.xml:3: Warning: The resource R.color.purple_200 appears to be unused [UnusedResources]
+    <color name="purple_200">#FFBB86FC</color>
+           ~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/res/values/colors.xml:4: Warning: The resource R.color.purple_500 appears to be unused [UnusedResources]
+    <color name="purple_500">#FF6200EE</color>
+           ~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/res/values/colors.xml:5: Warning: The resource R.color.purple_700 appears to be unused [UnusedResources]
+    <color name="purple_700">#FF3700B3</color>
+           ~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/res/values/colors.xml:6: Warning: The resource R.color.teal_200 appears to be unused [UnusedResources]
+    <color name="teal_200">#FF03DAC5</color>
+           ~~~~~~~~~~~~~~~
+/app/applet/app/src/main/res/values/colors.xml:7: Warning: The resource R.color.teal_700 appears to be unused [UnusedResources]
+    <color name="teal_700">#FF018786</color>
+           ~~~~~~~~~~~~~~~
+/app/applet/app/src/main/res/values/colors.xml:8: Warning: The resource R.color.black appears to be unused [UnusedResources]
+    <color name="black">#FF000000</color>
+           ~~~~~~~~~~~~
+/app/applet/app/src/main/res/values/colors.xml:9: Warning: The resource R.color.white appears to be unused [UnusedResources]
+    <color name="white">#FFFFFFFF</color>
+           ~~~~~~~~~~~~
+/app/applet/app/src/main/res/drawable/ic_multiplication_table.xml:1: Warning: The resource R.drawable.ic_multiplication_table appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/app/applet/app/src/main/res/mipmap-hdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-mdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-xhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-xxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+/app/applet/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png: Warning: Launcher icons should not fill every pixel of their square region; see the design guide for details [IconLauncherShape]
+
+   Explanation for issues of type "IconLauncherShape":
+   According to the Android Design Guide
+   (https://d.android.com/r/studio-ui/designer/material/iconography) your
+   launcher icons should "use a distinct silhouette", a "three-dimensional,
+   front view, with a slight perspective as if viewed from above, so that
+   users perceive some depth."
+
+   The unique silhouette implies that your launcher icon should not be a
+   filled square.
+
+/app/applet/app/src/main/java/com/example/math/BcsGoalCreditModels.kt:197: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putBoolean("$ORIGIN_KEY_PREFIX$attemptId", true).commit()
+        ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/math/BcsGoalCreditModels.kt:216: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        return prefs.edit().putString("$RECEIPT_KEY_PREFIX${delta.attemptId}", encoded).commit()
+               ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/screens/BookReaderAndLabsScreens.kt:1208: Warning: Use the KTX function createBitmap instead? [UseKtx]
+                            Bitmap.createBitmap(width, height, Bitmap.Config.RGB_565)
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/screens/BookReaderAndLabsScreens.kt:1211: Warning: Use the KTX function createBitmap instead? [UseKtx]
+                            Bitmap.createBitmap(
+                            ^
+/app/applet/app/src/main/java/com/example/ui/customization/CustomizationPreferences.kt:46: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+                6 -> android.graphics.Color.parseColor("#$cleanHex")
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/customization/CustomizationPreferences.kt:47: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+                8 -> android.graphics.Color.parseColor("#$cleanHex")
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/customization/CustomizationPreferences.kt:50: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+                    android.graphics.Color.parseColor("#$expanded")
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/customization/CustomizationPreferences.kt:412: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                    prefs.edit()
+                    ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/customization/CustomizationPreferences.kt:422: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            prefs.edit().putBoolean("has_migrated_default_grid_v2", true).apply()
+            ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/customization/CustomizationPreferences.kt:434: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit()
+        ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/customization/CustomizationPreferences.kt:441: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().clear().apply()
+        ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/MathViewModel.kt:1104: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putString("selected_theme_mode", mode.name).apply()
+        ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/MathViewModel.kt:4488: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                        prefs.edit().putInt("streak_current_days", 0).apply()
+                        ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/MathViewModel.kt:4510: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                        prefs.edit().putInt("streak_current_days", 0).apply()
+                        ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/MathViewModel.kt:4518: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                prefs.edit().putInt("streak_longest_days", longestStreak).apply()
+                ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/MathViewModel.kt:4548: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            prefs.edit()
+            ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/MathViewModel.kt:4916: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putInt("study_timer_daily_goal_min", clampedMinutes).apply()
+        ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/MathViewModel.kt:6271: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            val editor = prefs.edit()
+                         ~~~~~~~~~~~~
+/app/applet/app/src/main/java/com/example/ui/MathViewModel.kt:6288: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            prefs.edit()
+            ~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+4 errors, 73 warnings

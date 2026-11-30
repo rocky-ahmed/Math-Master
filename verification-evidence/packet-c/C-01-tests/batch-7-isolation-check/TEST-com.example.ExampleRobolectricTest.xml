@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ExampleRobolectricTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-29T16:08:09.283Z" hostname="localhost" time="16.338">
+  <properties/>
+  <testcase name="regression BUG-03 BCS exam profile cold-start restoration and BUG-04 bookId lesson progress isolation" classname="com.example.ExampleRobolectricTest" time="10.002"/>
+  <testcase name="verify BookViewModel navigation search practice and interactive labs" classname="com.example.ExampleRobolectricTest" time="0.275"/>
+  <testcase name="regression BUG-80 Daily Study Goal persists across new calendar days and syncs between Home Timer and Dashboard" classname="com.example.ExampleRobolectricTest" time="0.178"/>
+  <testcase name="regression BUG-83 unresolving Book mistake syncs unified_mistake_notebook and submitBookPracticeAnswer guards blank input" classname="com.example.ExampleRobolectricTest" time="0.189"/>
+  <testcase name="adversarial Visual Math 2_0 duplicate checkpoint guard and 24-bit EGL depth fallback" classname="com.example.ExampleRobolectricTest" time="0.125"/>
+  <testcase name="regression BUG-01 book mistake spaced revision id normalization and unresolve toggle" classname="com.example.ExampleRobolectricTest" time="0.09"/>
+  <testcase name="verify MainActivity launches without crash" classname="com.example.ExampleRobolectricTest" time="4.235"/>
+  <testcase name="regression BUG-81 Study Timer 2_0 midnight date rollover resets daily counters cleanly" classname="com.example.ExampleRobolectricTest" time="0.625"/>
+  <testcase name="regression BUG-02 bookmarks routing for BOOK_PAGE, BCS_PREP, and book_formula items" classname="com.example.ExampleRobolectricTest" time="0.085"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

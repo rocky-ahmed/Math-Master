@@ -1,17 +1,21 @@
 # MATH MASTER — FINAL PDF & TEXTBOOK VALIDATION REPORT (MODULE 14)
 
+> **Current Asset Availability Notice (Packet A-07 / Packet B-06 Reconciliation):**
+> - **Currently Bundled on Disk (`app/src/main/assets/books/`):** **`class_6.pdf`** (`5,372,426` bytes, `161` PDF pp.), **`class_7.pdf`** (`6,391,697` bytes, `181` PDF pp.), and **`class_8.pdf`** (`6,459,157` bytes, `190` PDF pp.) — **`3` PDFs totaling `18,223,280` bytes (`532` PDF pp. / `517` printed pp.)**.
+> - **Class 9–10 PDF (`class_9_10.pdf`):** **UNAVAILABLE / NOT BUNDLED ON DISK** in the current workspace. Per **`A-07`**, PDF canvas mode is disabled when the asset is missing and the app automatically falls back to the **Structured Digital Textbook Reader** covering all `17` Class 9–10 chapters (`BookCurriculumClass910.kt`) with `B-03` item-level `BookContentProvenance`.
+> - *Historical Note:* The tables below preserve the earlier 4-PDF baseline validation when `class_9_10.pdf` was previously included.
+
 **Application Name:** Math Master  
 **Module:** Module 14 — `BOOK (পাঠ্যবই)` (Offline NCTB Secondary Mathematics System)  
 **Target Classes:** Class 6, Class 7, Class 8, and Class 9–10  
-**Total Verified Chapters:** **47 Chapters** (`8 + 11 + 11 + 17`)  
-**Total Verified PDF Pages:** **894 Pages** (`161 + 181 + 190 + 362`)  
-**Total Printed Pages:** **874 Printed Pages** (`156 + 176 + 185 + 357`, uniform `+5` front-matter offset)
+**Total Verified Structured Chapters:** **47 Chapters** (`8 + 11 + 11 + 17`)  
+**Current On-Disk Bundled PDFs:** **3 Files / 532 PDF Pages** (`161 + 181 + 190`; `517` printed pages); **Model Metadata (All 4 Books):** `894` PDF / `874` printed pages (`+5` front-matter offset)
 
 ---
 
-## 1. Packaged PDF Asset Binary, Checksum & Structural Audit
+## 1. Historical Packaged PDF Asset Binary, Checksum & Structural Audit *(Baseline Snapshot)*
 
-All four textbook PDF assets in `app/src/main/assets/books/` were inspected directly at the binary, SHA-256, and PDF page-tree levels as well as through Android's `PdfRenderer` and `resolveOfflinePdfFile()`:
+All four textbook PDF specifications below reflect the historical 4-PDF audit (`class_6.pdf`, `class_7.pdf`, `class_8.pdf` remain present and verified on disk; `class_9_10.pdf` is currently missing/unavailable on disk and served via `A-07` Structured fallback):
 
 | Book ID | Asset Path | Exact File Size (Bytes) | Size (MiB) | SHA-256 Checksum | Actual PDF Pages | Printed Pages (`+5` Offset) | Chapters | Structural Match |
 | :--- | :--- | ---: | ---: | :--- | :---: | :---: | :---: | :---: |

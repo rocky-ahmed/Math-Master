@@ -441,14 +441,13 @@ class BcsPreparationCenterUnitTest {
     fun testBookOfflinePackagedNctbPdfs_RealMultiMegabyteAssets_and_ContentCompleteness47Chapters() {
         val context = ApplicationProvider.getApplicationContext<Context>()
 
-        // 1. Verify all 4 packaged offline PDFs in app/src/main/assets/books/*.pdf are real multi-megabyte NCTB PDFs
-        val expectedAssetSizes = mapOf(
+        // 1. Verify bundled offline PDFs (Classes 6, 7, 8) are real multi-megabyte NCTB PDFs
+        val expectedBundledAssetSizes = mapOf(
             com.example.math.BookId.CLASS_6 to 5_372_426L,
             com.example.math.BookId.CLASS_7 to 6_391_697L,
-            com.example.math.BookId.CLASS_8 to 6_459_157L,
-            com.example.math.BookId.CLASS_9_10 to 12_969_807L
+            com.example.math.BookId.CLASS_8 to 6_459_157L
         )
-        com.example.math.BookId.entries.forEach { bookId ->
+        expectedBundledAssetSizes.forEach { (bookId, expectedSize) ->
             val assetFile = java.io.File("app/src/main/assets/${bookId.assetFileName}")
                 .takeIf { it.exists() }
                 ?: java.io.File("../app/src/main/assets/${bookId.assetFileName}")
@@ -457,24 +456,97 @@ class BcsPreparationCenterUnitTest {
                 "Packaged asset PDF for ${bookId.id} must be >= 5 MB optimized NCTB PDF (not a placeholder)",
                 assetFile.length() >= 5_000_000L
             )
-            assertEquals(expectedAssetSizes[bookId], assetFile.length())
+            assertEquals(expectedSize, assetFile.length())
 
-            // Verify resolveOfflinePdfFile unpacks the genuine asset into cacheDir
+            val assetHeader = assetFile.inputStream().use { input ->
+                val buf = ByteArray(5)
+                val readCount = input.read(buf)
+                if (readCount == 5) String(buf, Charsets.US_ASCII) else ""
+            }
+            assertEquals("Bundled asset PDF for ${bookId.id} must have valid %PDF- header", "%PDF-", assetHeader)
+
+            // Verify resolveOfflinePdfFile & availability status succeed for bundled PDFs
             val resolvedFile = com.example.ui.screens.resolveOfflinePdfFile(context, bookId)
             assertNotNull("resolveOfflinePdfFile must return non-null PDF for ${bookId.id}", resolvedFile)
             assertTrue(
                 "Resolved offline PDF for ${bookId.id} must be >= 5 MB",
                 resolvedFile!!.length() >= 5_000_000L
             )
-            val header = resolvedFile.inputStream().use { input ->
+            val resolvedHeader = resolvedFile.inputStream().use { input ->
                 val buf = ByteArray(5)
-                input.read(buf)
-                String(buf)
+                val readCount = input.read(buf)
+                if (readCount == 5) String(buf, Charsets.US_ASCII) else ""
             }
-            assertEquals("%PDF-", header)
+            assertEquals("%PDF-", resolvedHeader)
+
+            assertTrue(
+                "isOfflinePdfAssetAvailable must be true for ${bookId.id}",
+                com.example.ui.screens.isOfflinePdfAssetAvailable(context, bookId)
+            )
+            val status = com.example.ui.screens.getBookPdfAvailabilityStatus(context, bookId)
+            assertTrue(status.isOfflinePdfAvailable)
+            assertTrue(status.isStructuredContentAvailable)
+            org.junit.Assert.assertNull(status.fallbackExplanationBn)
         }
 
-        // 2. Verify exact 47-chapter content completeness & 499 multi-format practice questions
+        // 2. Verify Class 9-10 PDF is absent and production fallback APIs handle it safely via A-07 Structured Digital Reader
+        val class910Id = com.example.math.BookId.CLASS_9_10
+        assertFalse(
+            "class_9_10.pdf must not exist at app/src/main/assets/${class910Id.assetFileName}",
+            java.io.File("app/src/main/assets/${class910Id.assetFileName}").exists()
+        )
+        assertFalse(
+            "class_9_10.pdf must not exist at ../app/src/main/assets/${class910Id.assetFileName}",
+            java.io.File("../app/src/main/assets/${class910Id.assetFileName}").exists()
+        )
+        org.junit.Assert.assertNull(
+            "resolveOfflinePdfFile must return null when class_9_10.pdf is absent",
+            com.example.ui.screens.resolveOfflinePdfFile(context, class910Id)
+        )
+        assertFalse(
+            "isOfflinePdfAssetAvailable must be false when class_9_10.pdf is absent",
+            com.example.ui.screens.isOfflinePdfAssetAvailable(context, class910Id)
+        )
+        val class910Status = com.example.ui.screens.getBookPdfAvailabilityStatus(context, class910Id)
+        assertFalse(class910Status.isOfflinePdfAvailable)
+        assertTrue(class910Status.isStructuredContentAvailable)
+        assertEquals(17, class910Status.totalChaptersCount)
+        assertNotNull("Fallback explanation must be provided when Class 9-10 PDF is unavailable", class910Status.fallbackExplanationBn)
+        assertTrue(class910Status.fallbackExplanationBn!!.isNotBlank())
+        val renderFallbackResult = com.example.ui.screens.renderPdfPageWithAutoRecovery(
+            context = context,
+            bookId = class910Id,
+            printedPage = 1,
+            scale = 1.0f,
+            cacheKey = "test_class_9_10_missing_pdf"
+        )
+        assertTrue(
+            "renderPdfPageWithAutoRecovery must fail gracefully without crashing when Class 9-10 PDF is unavailable",
+            renderFallbackResult.isFailure
+        )
+
+        // 3. Verify per-book chapter counts and Class 9-10 structured digital reader content
+        assertEquals(8, com.example.math.BookCurriculumRepository.getChapters(com.example.math.BookId.CLASS_6).size)
+        assertEquals(11, com.example.math.BookCurriculumRepository.getChapters(com.example.math.BookId.CLASS_7).size)
+        assertEquals(11, com.example.math.BookCurriculumRepository.getChapters(com.example.math.BookId.CLASS_8).size)
+        val class910Chapters = com.example.math.BookCurriculumRepository.getChapters(class910Id)
+        assertEquals(17, class910Chapters.size)
+        class910Chapters.forEach { chapter ->
+            assertTrue("Class 9-10 chapter ${chapter.chapterNumber} title must not be blank", chapter.titleBn.isNotBlank())
+            assertTrue("Class 9-10 chapter ${chapter.chapterNumber} must have subsections", chapter.subsections.isNotEmpty())
+        }
+        val class910Page1 = com.example.math.BookCurriculumRepository.getStructuredPageContent(class910Id, 1)
+        assertEquals(1, class910Page1.chapterNumber)
+        assertTrue(class910Page1.chapterTitleBn.isNotBlank())
+        assertTrue(class910Page1.sectionHeadingBn.isNotBlank())
+        assertTrue(
+            "Class 9-10 structured reader page 1 must provide non-empty structured content",
+            class910Page1.keyDefinitionsBn.isNotEmpty() ||
+                class910Page1.formulasOnPage.isNotEmpty() ||
+                class910Page1.workedExamplesOnPage.isNotEmpty()
+        )
+
+        // 4. Verify exact 47-chapter content completeness & >= 470 multi-format practice questions
         val allChapters = com.example.math.BookCurriculumRepository.getAllChapters()
         assertEquals(47, allChapters.size)
         assertEquals(64, allChapters.sumOf { it.subsections.size })

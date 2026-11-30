@@ -10,12 +10,12 @@
   - `grep` across `/app/src/main/` confirms **zero** usages of `Retrofit`, `OkHttp`, `Ktor`, `HttpURLConnection`, `WebView`, or remote URLs required for app functionality.
 
 ### 1.2 Bundled Offline Assets
-1. **NCTB Textbook PDFs (`/app/src/main/assets/books/`)**:
-   - `class_6.pdf` (161 pages, 20.76 MB)
-   - `class_7.pdf` (181 pages, 6.47 MB)
-   - `class_8.pdf` (190 pages, 24.78 MB)
-   - `class_9_10.pdf` (362 pages, 13.83 MB)
-   - Configured with `androidResources { noCompress += listOf("pdf") }` in `app/build.gradle.kts`.
+1. **NCTB Textbook PDFs & Structured Fallback (`/app/src/main/assets/books/`)**:
+   - `class_6.pdf` (`161` PDF pages, `5,372,426` bytes / `5.12 MiB`) — **bundled on disk**
+   - `class_7.pdf` (`181` PDF pages, `6,391,697` bytes / `6.10 MiB`) — **bundled on disk**
+   - `class_8.pdf` (`190` PDF pages, `6,459,157` bytes / `6.16 MiB`) — **bundled on disk**
+   - `class_9_10.pdf` — **NOT PRESENT ON DISK** (`A-07` detects unavailability and routes Class 9–10 safely to the offline **Structured Digital Textbook Reader fallback** covering all `17` chapters in `BookCurriculumClass910.kt`)
+   - Total on-disk PDF payload: `18,223,280` bytes (`17.38 MiB`, `532` PDF pages), configured with `androidResources { noCompress += listOf("pdf") }` in `app/build.gradle.kts`.
 2. **Bundled Bengali Typography (`/app/src/main/res/font/`)**:
    - `hind_siliguri_regular.ttf`
    - `hind_siliguri_medium.ttf`
@@ -39,11 +39,12 @@
 | `androidx.lifecycle:lifecycle-viewmodel-compose` | `implementation` | `viewModel()` Compose integration |
 | `androidx.activity:activity-compose` | `implementation` | `ComponentActivity`, `enableEdgeToEdge()`, `BackHandler` |
 | `androidx.compose:compose-bom` (`ui`, `graphics`, `material3`, `material-icons-extended`) | `implementation` | Material Design 3 UI, Canvas diagrams, and icons |
-| `androidx.room:room-runtime`, `room-ktx`, `room-compiler` (KSP) | `implementation` / `ksp` | Room v9 local database persistence (`MathDatabase`) |
+| `androidx.room:room-runtime`, `room-ktx`, `room-compiler` (KSP) | `implementation` / `ksp` | Room **`v11`** local database persistence (`MathDatabase`, `22` entities, `10` migrations) |
+| `com.squareup.moshi:moshi-kotlin` & `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `implementation` | Local JSON/state serialization & asynchronous coroutine/Flow execution |
 | `junit:junit`, `org.robolectric:robolectric`, `androidx.test:core` | `testImplementation` | Local JVM & Robolectric automated test suite |
 
 ### 2.2 Unused Dependencies Commented Out for APK Size Optimization
-- Network, Firebase, CameraX, ML Kit, Coil, Media3, WorkManager, and Maps libraries are commented out in `app/build.gradle.kts`, keeping the APK lean and 100% offline.
+- Network, Firebase, CameraX, ML Kit, Coil, Media3, WorkManager, Navigation-Compose, DataStore, OkHttp, Retrofit, and Maps libraries are commented out in `app/build.gradle.kts`, keeping the APK lean and 100% offline.
 
 ### 2.3 Signing & Build Types Preserved
 - Both `debug` and `release` signing configurations (`debug.keystore`) and `buildTypes` in `/app/build.gradle.kts` are preserved unmodified.

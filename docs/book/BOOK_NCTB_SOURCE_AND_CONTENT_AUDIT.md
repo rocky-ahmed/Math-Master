@@ -1,12 +1,17 @@
 # BOOK NCTB SOURCE & CONTENT AUDIT (MODULE 14)
 
 **Project**: Math Master (`com.example`)  
-**Audit Date**: 2026-11-07  
+**Original Audit Date**: `2026-11-07` *(Historical Baseline Snapshot — see notice below)*  
 **Curriculum Authority**: National Curriculum and Textbook Board (জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড — NCTB), Bangladesh (`https://nctb.gov.bd/`)
+
+> **Current Asset Availability Notice (Packet A-07 / Packet B-03 / Packet B-06 Reconciliation):**
+> - In the current workspace, **`class_6.pdf`** (`5,372,426` bytes, `161` pp.), **`class_7.pdf`** (`6,391,697` bytes, `181` pp.), and **`class_8.pdf`** (`6,459,157` bytes, `190` pp.) are bundled under `app/src/main/assets/books/` (`3` PDFs, `532` PDF pp., `18,223,280` bytes).
+> - **`class_9_10.pdf` is NOT present / unavailable on disk** (`A-07` detects the missing asset, disables PDF canvas mode for Class 9–10, and serves all 17 Class 9–10 chapters through the **Structured Digital Textbook Reader fallback** with `B-03` provenance).
+> - Section 1 below preserves the historical `2026-11-07` audit table covering all 4 NCTB curriculum specifications.
 
 ---
 
-## 1. Textbook Edition Verification, Byte-Size & SHA-256 Hash Audit
+## 1. Historical Textbook Edition Verification, Byte-Size & SHA-256 Hash Audit (`2026-11-07` Snapshot)
 
 ### 1.1 Official NCTB Secondary Mathematics Textbooks (Classes 6–10, 2026 Edition)
 

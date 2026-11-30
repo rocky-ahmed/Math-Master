@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ApplicationWideScrollRestorationUnitTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-29T09:58:31.111Z" hostname="localhost" time="13.315">
+  <properties/>
+  <testcase name="testScenarioF_BottomNavigationTabsPreserveScrollAndSubTabStateAcrossSwitches" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="6.586"/>
+  <testcase name="testScenarioJ_Full14ModulesAnd31DestinationsLiveMainActivityInteractiveAcceptance" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="5.175"/>
+  <testcase name="testScenarioC_ParentModuleToChildDestinationAndBackRestoresScrollAndContext" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.054"/>
+  <testcase name="testScenarioD_MultiLevelGrandchildNavigationChainRestoresEveryLevelOnBack" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.067"/>
+  <testcase name="testScenarioA_FirstLaunchStartsAllDestinationsAtTopZeroOffset" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.066"/>
+  <testcase name="testScenarioG_InternalModuleTabsPreserveIndependentScrollAndFilters" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.054"/>
+  <testcase name="testScenarioB_HomeToModuleToBackPreservesExactScrollAcrossAll14Modules" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.049"/>
+  <testcase name="testScenarioH_RepeatedNavigationCyclesAndBoundedLruCacheStability" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.051"/>
+  <testcase name="testScenarioI_LiveActivityMultiLevelNavigationTabSwitchingAndRecreation" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.631"/>
+  <testcase name="testScenarioE_ParameterizedDestinationsMaintainIndependentScrollStatePerArgumentId" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

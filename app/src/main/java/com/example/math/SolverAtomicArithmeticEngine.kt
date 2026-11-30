@@ -531,7 +531,8 @@ object SolverAtomicArithmeticEngine {
                     explanationBn = "শতকরা চিহ্নের অর্থ ১০০ দ্বারা ভাগ (${base.formatBn()} ÷ ১০০ = ${res.formatBn()})।",
                     whyBn = "BODMAS নিয়মে সূচক ও শতকরার কাজ গুণ-ভাগের পূর্বে সম্পন্ন করতে হয়।",
                     beforeFullBn = beforeExprBn,
-                    afterFullBn = renderTokensBn(allTokens)
+                    afterFullBn = renderTokensBn(allTokens),
+                    expectedStepValueBn = res.formatBn()
                 )
                 return true
             }
@@ -556,7 +557,8 @@ object SolverAtomicArithmeticEngine {
                     explanationBn = "${base.formatBn(wrapNegativeForPower = true)} কে ${exp.formatBn()} ঘাতে উন্নীত করে ${res.formatBn()} পাওয়া গেল।",
                     whyBn = "সূচক বা ঘাতের (Orders/Powers) অগ্রাধিকার গুণ, ভাগ, যোগ ও বিয়োগের চেয়ে বেশি।",
                     beforeFullBn = beforeExprBn,
-                    afterFullBn = renderTokensBn(allTokens)
+                    afterFullBn = renderTokensBn(allTokens),
+                    expectedStepValueBn = res.formatBn()
                 )
                 return true
             }
@@ -586,7 +588,8 @@ object SolverAtomicArithmeticEngine {
                     explanationBn = "ডান-সংযোজনশীল (Right-associative) সূচকের নিয়ম অনুযায়ী ${base.formatBn(wrapNegativeForPower = true)}^${exp.formatBn()} = ${res.formatBn()} নির্ণয় করা হলো।",
                     whyBn = "একাধিক সূচক থাকলে ডানদিক থেকে বামদিকে ঘাত হিসাব করতে হয় (যেমন 2^3^2 = 2^(3^2))।",
                     beforeFullBn = beforeExprBn,
-                    afterFullBn = renderTokensBn(allTokens)
+                    afterFullBn = renderTokensBn(allTokens),
+                    expectedStepValueBn = res.formatBn()
                 )
                 return true
             }
@@ -613,7 +616,8 @@ object SolverAtomicArithmeticEngine {
                     explanationBn = "${operand.formatBn()} এর ধনাত্মক বর্গমূল নির্ণয় করে ${res.formatBn()} পাওয়া গেল।",
                     whyBn = "বর্গমূল (Orders/Roots) এর কাজ গুণ ও ভাগের পূর্বে সম্পন্ন করতে হয়।",
                     beforeFullBn = beforeExprBn,
-                    afterFullBn = renderTokensBn(allTokens)
+                    afterFullBn = renderTokensBn(allTokens),
+                    expectedStepValueBn = res.formatBn()
                 )
                 return true
             }
@@ -658,7 +662,8 @@ object SolverAtomicArithmeticEngine {
                     explanationBn = "BODMAS নিয়মে ভাগ (÷) ও গুণ (×) এর পূর্বে 'এর' (Of) এর গুণ সম্পন্ন করতে হয়।",
                     whyBn = "'এর' মানে ভগ্নাংশীয় বা সংযুক্ত গুণ, যার অগ্রাধিকার সাধারণ ভাগ ও গুণের চেয়ে বেশি।",
                     beforeFullBn = beforeExprBn,
-                    afterFullBn = renderTokensBn(allTokens)
+                    afterFullBn = renderTokensBn(allTokens),
+                    expectedStepValueBn = res.formatBn()
                 )
                 return true
             }
@@ -699,7 +704,8 @@ object SolverAtomicArithmeticEngine {
                     explanationBn = stepExp,
                     whyBn = "ভাগ ও গুণের অগ্রাধিকার সমান; তাই বাম থেকে ডানে যেটি আগে আসে সেটি আগে করতে হয়।",
                     beforeFullBn = beforeExprBn,
-                    afterFullBn = renderTokensBn(allTokens)
+                    afterFullBn = renderTokensBn(allTokens),
+                    expectedStepValueBn = res.formatBn()
                 )
                 return true
             }
@@ -747,7 +753,8 @@ object SolverAtomicArithmeticEngine {
                         "যোগ ও বিয়োগের অগ্রাধিকার সমান; তাই বাম থেকে ডান ক্রমে হিসাব সম্পন্ন করা হয়।"
                     },
                     beforeFullBn = beforeExprBn,
-                    afterFullBn = renderTokensBn(allTokens)
+                    afterFullBn = renderTokensBn(allTokens),
+                    expectedStepValueBn = res.formatBn()
                 )
                 return true
             }
@@ -781,7 +788,8 @@ object SolverAtomicArithmeticEngine {
         explanationBn: String,
         whyBn: String,
         beforeFullBn: String,
-        afterFullBn: String
+        afterFullBn: String,
+        expectedStepValueBn: String
     ) {
         val nextIdx = steps.size + 1
         val fullTransitionBn = if (beforeFullBn != afterFullBn) {
@@ -803,7 +811,7 @@ object SolverAtomicArithmeticEngine {
                 commonMistakeBn = "সতর্কতা: BODMAS ক্রম না মেনে বাম থেকে ডানে সব অপারেশন একসাথে করলে ভুল উত্তর আসে।",
                 hint1Bn = "এই ধাপে কোন প্রক্রিয়াটির অগ্রাধিকার সবচেয়ে বেশি তা চিহ্নিত করুন।",
                 hint2Bn = "গণনা করুন: $subMathBn",
-                expectedStepValueBn = afterFullBn
+                expectedStepValueBn = expectedStepValueBn
             )
         )
     }
@@ -844,8 +852,8 @@ object SolverAtomicArithmeticEngine {
         }
         val rat = operand.rational
         if (rat != null) {
-            val numSqrt = rat.simplifiedNumerator.sqrt()
-            val denSqrt = rat.simplifiedDenominator.sqrt()
+            val numSqrt = floorSqrt(rat.simplifiedNumerator)
+            val denSqrt = floorSqrt(rat.simplifiedDenominator)
             if (numSqrt.multiply(numSqrt) == rat.simplifiedNumerator &&
                 denSqrt.multiply(denSqrt) == rat.simplifiedDenominator
             ) {

@@ -1,0 +1,2 @@
+a2832684c1feb40b71f9dd76f2b2540d4cc0e80f59071397093c734ef83102b5  gradle-console.log
+95d5989d09a3a5e9b98841771fc459f19d91d3648a06ceab84a54dfe100d40e8  TEST-com.example.EcosystemUpgradeV7UnitTest.xml

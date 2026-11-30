@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.PacketBStreakAndActivityRegressionTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-29T09:58:56.797Z" hostname="localhost" time="16.088">
+  <properties/>
+  <testcase name="b01_h_historicalLongestStreakAndLegacyActivityRecordsArePreserved" classname="com.example.PacketBStreakAndActivityRegressionTest" time="1.404"/>
+  <testcase name="b01_c_firstGenuineCompletedStudyEvent_recordsActivityAndEstablishesStreakOne" classname="com.example.PacketBStreakAndActivityRegressionTest" time="1.364"/>
+  <testcase name="b01_a_freshInstallationColdLaunch_keepsStreakAndTodayActivityAtZero" classname="com.example.PacketBStreakAndActivityRegressionTest" time="0.053"/>
+  <testcase name="b01_g_applicationRecreation_doesNotDuplicateDailyActivityOrMutateStreak" classname="com.example.PacketBStreakAndActivityRegressionTest" time="1.363"/>
+  <testcase name="b01_d_multipleStudySessionsOnSameDay_accumulateActivityButCountAsOneStreakDay" classname="com.example.PacketBStreakAndActivityRegressionTest" time="2.696"/>
+  <testcase name="b01_f_missedDayGap_resetsCurrentStreakToZeroWhilePreservingHistory" classname="com.example.PacketBStreakAndActivityRegressionTest" time="5.203"/>
+  <testcase name="b01_e_consecutiveActiveDays_incrementStreakAcrossDayRollover" classname="com.example.PacketBStreakAndActivityRegressionTest" time="3.927"/>
+  <testcase name="b01_b_appLaunchAndModuleNavigationWithoutStudying_doesNotFabricateActivity" classname="com.example.PacketBStreakAndActivityRegressionTest" time="0.071"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

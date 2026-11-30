@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.PacketBDashboardActivityAndContrastTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-29T09:58:55.167Z" hostname="localhost" time="1.621">
+  <properties/>
+  <testcase name="b02_f_sevenDayOrderingAndTimezoneDstDateBoundaries_remainConsistent" classname="com.example.PacketBDashboardActivityAndContrastTest" time="0.121"/>
+  <testcase name="b02_c_dayWithNoQualifyingActivityOrTargetConfigOnly_remainsInactive" classname="com.example.PacketBDashboardActivityAndContrastTest" time="0.254"/>
+  <testcase name="b02_b_qualifyingQuestionsDay_displaysActiveStylingForPartialAndGoalMetDays" classname="com.example.PacketBDashboardActivityAndContrastTest" time="0.229"/>
+  <testcase name="b02_a_genuineStudyTimeOnlyDayWithZeroQuestions_displaysActiveStylingAndTimeMetric" classname="com.example.PacketBDashboardActivityAndContrastTest" time="0.206"/>
+  <testcase name="b02_g_lightAndDarkThemes_renderAllActivityStripStatesWithWcagContrastAndReadableBengaliLabels" classname="com.example.PacketBDashboardActivityAndContrastTest" time="0.26"/>
+  <testcase name="b02_e_multipleQualifyingSessionsOnSameDay_mergeIntoSingleActiveCalendarDay" classname="com.example.PacketBDashboardActivityAndContrastTest" time="0.111"/>
+  <testcase name="b02_d_appLaunchAndModuleNavigationWithoutStudying_doesNotFabricateDashboardActivity" classname="com.example.PacketBDashboardActivityAndContrastTest" time="0.179"/>
+  <testcase name="b02_h_dashboardAndStudyStreak_agreeOnSameAuthoritativeActivityRecords" classname="com.example.PacketBDashboardActivityAndContrastTest" time="0.256"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

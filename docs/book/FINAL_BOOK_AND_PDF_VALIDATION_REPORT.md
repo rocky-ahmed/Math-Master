@@ -1,12 +1,18 @@
 # Math Master — Final NCTB Book and PDF Validation Report
 
-**Scope**: Module 14 (`BOOK — পাঠ্যবই`), 4 Bundled NCTB PDF Assets (`class_6.pdf`, `class_7.pdf`, `class_8.pdf`, `class_9_10.pdf`), 47 Chapters, 894 Total PDF Pages (`874` Printed Pages), Hybrid Structured & Native `PdfRenderer` Reader, 12 Interactive Math Labs, Chapter Practice (`BUG-22`, `BUG-26`, `BUG-29`), and Spaced-Repetition Revision Hub (`BUG-27`, `BUG-31`, `BUG-35`).
+> **Current Asset & Provenance Notice (Packet A-07 / Packet B-03 / Packet B-06 Reconciliation):**
+> - **Current On-Disk PDFs (`app/src/main/assets/books/`):** Only **3 PDFs** are currently bundled on disk — `class_6.pdf` (`5,372,426` bytes, `161` PDF pp.), `class_7.pdf` (`6,391,697` bytes, `181` PDF pp.), and `class_8.pdf` (`6,459,157` bytes, `190` PDF pp.), totaling **`18,223,280` bytes (`532` PDF pp. / `517` printed pp.)**.
+> - **Class 9–10 Asset Status (`class_9_10.pdf`):** **MISSING / UNAVAILABLE ON DISK** in the current workspace (`BookModels.kt` retains metadata `books/class_9_10.pdf` / `362` PDF pp. / `357` printed pp. / `17` chapters). Per **Packet `A-07`**, the app detects missing bundled PDFs at runtime, disables PDF canvas mode for Class 9–10, and routes safely to the **Structured Digital Textbook Reader fallback** covering all 17 chapters.
+> - **Structured Digital Coverage & `B-03` Provenance:** All **4 books (`47` chapters)** remain 100% offline-accessible in Structured Digital mode with explicit item-level `BookContentProvenance` (`PAGE_PINNED`, `LESSON_REFERENCE`, `CHAPTER_FALLBACK`, `UNVERIFIED_SOURCE`) and per-provenance UI grouping (`B-03`, verified by `31/31` focused tests).
+> - *Historical Snapshot Note:* Sections 1–3 below preserve the historical Phase 1–3 4-PDF validation record from when `class_9_10.pdf` was present on disk.
+
+**Historical Scope**: Module 14 (`BOOK — পাঠ্যবই`), Historically Verified 4 NCTB PDF Specifications (`class_6.pdf`, `class_7.pdf`, `class_8.pdf`, historical `class_9_10.pdf`), 47 Chapters, 894 Model PDF Pages (`874` Printed Pages), Hybrid Structured & Native `PdfRenderer` Reader, 12 Interactive Math Labs, Chapter Practice (`BUG-22`, `BUG-26`, `BUG-29`), and Spaced-Repetition Revision Hub (`BUG-27`, `BUG-31`, `BUG-35`).
 
 ---
 
-## 1. Bundled NCTB PDF Asset Inventory & Binary Checksum Verification (`app/src/main/assets/books/`)
+## 1. Historical Bundled NCTB PDF Asset Inventory (`app/src/main/assets/books/` — See Notice Above for Current On-Disk Availability)
 
-All four bundled PDF files in `app/src/main/assets/books/` were inspected directly at the binary, SHA-256, and PDF page-tree levels (`BookModels.kt` & `EcosystemUpgradeV7UnitTest.releaseCandidate_phaseD_all4PdfAssets894PagesAnd47Chapters`):
+At the time of the earlier 4-PDF binary audit, the four PDF specifications below were inspected (`BookModels.kt` & `EcosystemUpgradeV7UnitTest`); in the current workspace, **`class_6.pdf`**, **`class_7.pdf`**, and **`class_8.pdf`** remain bundled on disk while **`class_9_10.pdf` is unavailable on disk (handled via `A-07` Structured Reader fallback)**:
 
 | BookId | Exact Asset Path | Exact Size (Bytes) | Size (MiB) | SHA-256 Checksum | PDF Pages | Printed Pages (`BookId.totalPrintedPages`) | Chapters | Page Offset (`pdfPage = printedPage + 5`) | Status |
 | :--- | :--- | ---: | ---: | :--- | :-: | :-: | :-: | :-: | :--- |

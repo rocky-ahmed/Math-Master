@@ -10,7 +10,7 @@
 ### 1.1 Zero Hardcoded Secrets & Clean Manifest
 - **API Keys & Credentials**: Verified that no hardcoded API keys, private tokens, OAuth client secrets, or keystore passwords exist in `app/src/`, `app/build.gradle.kts`, or `settings.gradle.kts`.
 - **AndroidManifest Permissions (`app/src/main/AndroidManifest.xml`)**:
-  - Declares only `android.permission.INTERNET` (standard install-time permission).
+  - Declares **zero (`0`) `<uses-permission>` tags** (no `android.permission.INTERNET` and no `ACCESS_NETWORK_STATE`; 100% offline).
   - Requests **zero** dangerous runtime permissions (no camera, microphone, location, contacts, or external storage permissions).
   - `android:exported="true"` is declared exclusively on `MainActivity` (required for `MAIN`/`LAUNCHER`).
 - **Signing & Keystore Safety**:
@@ -30,7 +30,7 @@
   - Build outputs (`/build/`, `**/build/`, `/.build-outputs/`, `*.apk`, `*.aab`, `/RELEASE_APK/*.apk`, `/finalapp/`)
   - Keystores & secrets (`debug.keystore`, `debug.keystore.base64`, `*.jks`, `*.keystore`, `.env`, `local.properties`)
   - Platform ephemeral/staging directories (`/.aistudio/`, `/public/assets/aistudio/`)
-- All canonical source files (`app/src/main/java/com/example/...`), test files (`app/src/test/java/com/example/...`), bundled textbook PDFs (`app/src/main/assets/books/class_6.pdf`..`class_9_10.pdf`, `31,193,087` bytes across `894` PDF pages), and engineering documentation (`README.md`, `docs/**`) remain tracked and cleanly organized.
+- All canonical source files (`app/src/main/java/com/example/...`), test files (`app/src/test/java/com/example/...`), the **3 currently bundled textbook PDFs** (`app/src/main/assets/books/class_6.pdf`, `class_7.pdf`, `class_8.pdf` — `18,223,280` bytes across `532` PDF pages; `class_9_10.pdf` is unavailable on disk and served via `A-07` Structured Digital Reader fallback), and engineering documentation (`README.md`, `docs/**`) remain tracked and cleanly organized.
 
 ### 2.2 Structured Documentation Hierarchy (`/docs/`)
 ```text

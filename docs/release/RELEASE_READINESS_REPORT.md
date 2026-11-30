@@ -1,13 +1,16 @@
-# MATH MASTER — RELEASE READINESS REPORT (ROOM v9)
+# MATH MASTER — RELEASE READINESS REPORT (HISTORICAL ROOM v9 SNAPSHOT)
 
-## 1. Release Configuration & Identity
+> **Historical Baseline Notice (Packet B-06 Reconciliation):**
+> This report preserves the early **Room `v9` (`165 / 165` tests, `8` suites)** milestone sign-off. The current codebase runs **Room `v11`** (`22` `@Entity` tables, `MIGRATION_1_2`..`MIGRATION_10_11`), **`31` navigation routes**, **`43` unit test files**, **3 bundled PDFs** (`class_6.pdf`, `class_7.pdf`, `class_8.pdf`; `class_9_10.pdf` unavailable on disk with **`A-07` Structured fallback**), and **Packets A (`A-01`–`A-07`) & B (`B-01`–`B-05`)**. See [`BUGFIX_PACKET_A_CHECKPOINT.md`](BUGFIX_PACKET_A_CHECKPOINT.md) and [`BUGFIX_PACKET_B_CHECKPOINT.md`](BUGFIX_PACKET_B_CHECKPOINT.md) for current checkpoints.
+
+## 1. Historical Release Configuration & Identity (`Room v9` Baseline)
 - **Application Name:** `Math Master` (synchronized across `/metadata.json`, `/app/src/main/res/values/strings.xml`, and `/settings.gradle.kts`)
 - **Official GitHub Repository:** `https://github.com/rocky-ahmed/Math-Master` (`main`)
 - **Application ID:** `com.aistudio.applet.ghqqzu`
 - **Namespace:** `com.example`
 - **Compile / Target / Min SDK:** `compileSdk = 36`, `targetSdk = 36`, `minSdk = 24`
-- **Room Database Version:** **v9** (`20` `@Entity` tables; non-destructive migrations `MIGRATION_1_2` through `MIGRATION_8_9`)
-- **Signing Configurations:** `debugConfig` (`debug.keystore`) and `release` (`my-upload-key.jks`) preserved intact in `app/build.gradle.kts`.
+- **Historical Room Database Version:** **v9** (`20` `@Entity` tables, `MIGRATION_1_2`..`MIGRATION_8_9`; currently upgraded to **`v11`** / `22` tables / `10` migrations)
+- **Signing Configurations:** `debugConfig` (`debug.keystore`) and `release` (`my-upload-key.jks` via `KEYSTORE_PATH`) preserved intact in `app/build.gradle.kts`.
 
 ---
 

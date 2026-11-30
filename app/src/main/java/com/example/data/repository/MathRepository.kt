@@ -102,8 +102,12 @@ class MathRepository(private val dao: MathDao) {
         private val mistakeResolutionMutex = Mutex()
 
         fun todayDateKey(timestampMs: Long = System.currentTimeMillis()): String {
-            return (DATE_FORMAT_THREAD_LOCAL.get() ?: SimpleDateFormat("yyyy-MM-dd", Locale.US))
-                .format(Date(timestampMs))
+            val sdf = DATE_FORMAT_THREAD_LOCAL.get() ?: SimpleDateFormat("yyyy-MM-dd", Locale.US).also {
+                DATE_FORMAT_THREAD_LOCAL.set(it)
+            }
+            sdf.timeZone = java.util.TimeZone.getDefault()
+            sdf.isLenient = false
+            return sdf.format(Date(timestampMs))
         }
 
         internal fun extractCanonicalBcsQuestionId(questionId: String): String {

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.EcosystemUpgradeV7UnitTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-29T15:11:24.118Z" hostname="localhost" time="11.4">
+  <properties/>
+  <testcase name="auditDefectFixes_numericalKeypadScoring_fullExamTypedPersistence_bcsImmediateFeedback_andPdfResolver" classname="com.example.EcosystemUpgradeV7UnitTest" time="10.015"/>
+  <testcase name="auditRegression_bug19_and_bug20_formulaLibraryBookmarkDeepLinkAndBcsRawTopicDeduplication" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.12"/>
+  <testcase name="auditRegression_bug21_bcsMultiProfileMistakeResolutionAndDeletion" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.13"/>
+  <testcase name="auditRegression_bug15_reviewIncorrectExcludesUnansweredQuestions" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.099"/>
+  <testcase name="auditRegression_bug17_numberSystemPracticeSupportsAllThreeInputFormatsAndKeypadValidation" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.124"/>
+  <testcase name="auditRegression_bug14_untimedPracticeAndNonTimedQuizTrackElapsedTimeWithoutAutoSubmit" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.112"/>
+  <testcase name="module09To14_solverVisualQuizzesDashboardBcsAndBook_verifyEndToEndIntegration" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.138"/>
+  <testcase name="releaseCandidate_phaseB_examEngineAndBcsAttribution" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.136"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

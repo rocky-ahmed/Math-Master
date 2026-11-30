@@ -1,6 +1,10 @@
 # Math Master — Final Mathematical Accuracy Report
 
-**Scope**: End-to-end mathematical verification across all 14 modules, `SharedMathEngine`, `MathProblemSolverEngine`, `BookQuestionEngine`, `FormulaInteractiveEngine`, `VisualMathEngine`, and `BengaliNumberFormatter` (`BUG-07`, `BUG-08`, `BUG-26`, `BUG-29`, `BUG-30`).
+> **Current Source-of-Truth Update (Packet A-01..A-03 & Packet B-04 / B-06 Reconciliation):**
+> - **Answer Validation Hardening (`A-01`–`A-03`):** `SharedMathEngine.isAnswerCorrect` strictly isolates boolean words from numeric `"1"` / `"0"` (`A-01`), `ProblemSolverPedagogyComponents` removes unconstrained `expected.contains(userAttempt)` substring matching (`A-02`), and `BookQuestionEngine` enforces strict numeric/rational matching (`A-03`).
+> - **Square & Cube KDoc (`B-04`):** `SquareCubeModels.kt` KDoc aligns with runtime production (`1..20` for both Square `বর্গ` and Cube `ঘন`).
+
+**Scope**: End-to-end mathematical verification across all 14 modules, `SharedMathEngine`, `MathProblemSolverEngine` (`16` topics), `BookQuestionEngine`, `FormulaInteractiveEngine`, `VisualMathEngine`, and `BengaliNumberFormatter` (`BUG-07`, `BUG-08`, `BUG-26`, `BUG-29`, `BUG-30`, `A-01`–`A-03`, `B-04`).
 
 ---
 
@@ -40,7 +44,7 @@
 | :--- | :--- | :--- |
 | **01: Tables (`1`–`40`)** | 400 multiplication rows ($1 \times 1$ to $40 \times 10 = 400$), distributive split $a \times b = a \times (b_1 + b_2)$ | Bounds clamped to valid table numbers |
 | **02: Primes (`1`–`200`)** | Sieve of Eratosthenes, prime factorization trees, twin primes, coprime checks | $n \le 1$ explicitly handled as neither prime nor composite |
-| **03: Squares & Cubes** | $n^2, n^3, \sqrt{n}, \sqrt[3]{n}$ for $1..20$ plus interactive custom estimator | Negative square roots rejected in $\mathbb{R}$; negative cube roots supported |
-| **04 & 05: Algebra & Formula Library** | $65+$ formulas across Algebra, Arithmetic, Geometry, Mensuration, Trigonometry, Number Theory, Combinatorics & Probability | Zero denominators, invalid triangle sides, and negative discriminants ($\Delta < 0$) guarded in `FormulaInteractiveEngine` |
-| **09: Math Problem Solver (`14` Topics, `BUG-08`)** | Percentage, Profit/Loss, Simple/Compound Interest, Ratio, Average, Unitary/Work, Speed/Distance/Time, Linear/Quadratic Equations, GCD/LCM, Area/Volume, Triangles/Pythagoras, Angles | All 14 topics return structured `SolverValidationError` with Bengali guidance when inputs are blank, zero-divisor, negative dimension, or violate triangle inequality ($a+b \le c$) |
-| **10: Visual Explorer (`14` Labs)** | Area Model, Number Line, Prime Factor Tree, Algebra Tiles, Fraction Bars, interactive Geometry/Circle/Pythagoras/Coordinate/Venn/Trig Unit Circle/Mensuration 3D/Histogram labs | Parameter sliders clamped to valid geometric domains; zero-division prevented |
+| **03: Squares & Cubes** | $n^2, n^3, \sqrt{n}, \sqrt[3]{n}$ (`বর্গ` & `ঘন`) for `1..20` (`SquareCubeModels.kt`, KDoc corrected in `B-04`) plus interactive custom estimator | Negative square roots rejected in $\mathbb{R}$; negative cube roots supported |
+| **04 & 05: Algebra & Formula Library** | `22` `AlgebraicFormula` entries (`14` square + `8` cube) + `73` `LibraryFormula` entries across `12` `FormulaSubject`s | Zero denominators, invalid triangle sides, and negative discriminants ($\Delta < 0$) guarded in `FormulaInteractiveEngine` |
+| **09: Math Problem Solver (`16` Topics, `BUG-08`, `A-02`)** | `BASIC_ARITHMETIC`, `FRACTIONS_DECIMALS`, `PERCENTAGE`, `RATIO_PROPORTION`, `PROFIT_LOSS`, `AVERAGE`, `SIMPLE_INTEREST`, `TIME_AND_WORK`, `SPEED_DISTANCE_TIME`, `NUMBER_SYSTEM_DIVISIBILITY`, `HCF_LCM`, `SQUARES_CUBES_ROOTS`, `LINEAR_EQUATIONS`, `QUADRATIC_EQUATIONS`, `FACTORIZATION`, `SIMPLIFICATION` | All 16 `SolverTopic`s return structured `SolverValidationError` with Bengali guidance; step self-check hardened in `A-02` |
+| **10: Visual Explorer (`5` Sections + `5` Studio Labs + `10` 3D Solids)** | `5` `VisualExplorerSection` tabs (`GEOMETRY`, `ALGEBRA`, `NUMBER_LINE`, `FORMULAS`, `SOLID_3D`), `5` `VisualExplorerStudioLabs.kt` cards (Trig Unit Circle, 3D Coordinate & Vector, Algebra Tiles, Quadratic & Surface 3D, Fraction Operations), `10` 3D solids (`Math3DEngine`), plus 2D Geometry/Balance Scale/Number Line/Formula visualizers | Parameter sliders clamped to valid geometric domains; zero-division prevented; `BUG-72` duplicate checkpoint guard |

@@ -114,7 +114,11 @@ data class DailyActivityPoint(
     val questionsAttempted: Int,
     val accuracyPercent: Int,
     val studyMinutes: Int,
-    val goalMet: Boolean
+    val goalMet: Boolean,
+    val studyTimeSeconds: Int = studyMinutes * 60,
+    val completedSessions: Int = 0,
+    val isActive: Boolean = questionsAttempted > 0 || studyTimeSeconds > 0 || completedSessions > 0,
+    val isToday: Boolean = false
 )
 
 enum class RecommendationActionType {
@@ -280,7 +284,10 @@ object LearningAnalyticsEngine {
         val hasAnyActivity = kpi.totalExamsCompleted > 0 ||
             kpi.totalPracticeSessions > 0 ||
             masteryList.isNotEmpty() ||
-            kpi.learnedItemsCount > 0
+            kpi.learnedItemsCount > 0 ||
+            goalReport.activeDaysLast30 > 0 ||
+            goalReport.currentStreakDays > 0 ||
+            goalReport.bestStreakDays > 0
 
         return ComprehensiveAnalyticsDashboardData(
             selectedTimeFilter = timeFilter,
@@ -619,16 +626,55 @@ object LearningAnalyticsEngine {
         )
     }
 
+    fun isQualifyingActiveDay(entity: DailyStudyActivityEntity?): Boolean {
+        if (entity == null) return false
+        return entity.questionsAttempted > 0 ||
+            entity.studyTimeSeconds > 0 ||
+            entity.examsCompleted > 0 ||
+            entity.practiceSessionsCompleted > 0
+    }
+
     private fun parseDateKeyToEpochDay(dateKey: String): Long? {
+        if (dateKey.length != 10) return null
         val parts = dateKey.split("-")
         if (parts.size != 3) return null
         val year = parts[0].toIntOrNull() ?: return null
         val month = parts[1].toIntOrNull() ?: return null
         val day = parts[2].toIntOrNull() ?: return null
-        val utcCal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
-        utcCal.clear()
-        utcCal.set(year, month - 1, day, 12, 0, 0)
-        return utcCal.timeInMillis / 86_400_000L
+        if (year !in 1970..2100 || month !in 1..12 || day !in 1..31) return null
+        return try {
+            val utcCal = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+            utcCal.isLenient = false
+            utcCal.clear()
+            utcCal.set(year, month - 1, day, 12, 0, 0)
+            utcCal.timeInMillis / 86_400_000L
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun parseDateKeyToLocalNoon(
+        dateKey: String,
+        timeZone: java.util.TimeZone
+    ): Calendar? {
+        if (dateKey.length != 10) return null
+        val parts = dateKey.split("-")
+        if (parts.size != 3) return null
+        val year = parts[0].toIntOrNull() ?: return null
+        val month = parts[1].toIntOrNull() ?: return null
+        val day = parts[2].toIntOrNull() ?: return null
+        if (year !in 1970..2100 || month !in 1..12 || day !in 1..31) return null
+        return try {
+            Calendar.getInstance(timeZone).apply {
+                isLenient = false
+                clear()
+                set(year, month - 1, day, 12, 0, 0)
+                set(Calendar.MILLISECOND, 0)
+                timeInMillis // force validation
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun computeDailyGoalsAndStreaks(
@@ -638,26 +684,77 @@ object LearningAnalyticsEngine {
         quizScores: List<QuizScoreEntity>,
         nowMs: Long = System.currentTimeMillis()
     ): DailyGoalProgressReport {
+        val activeTz = java.util.TimeZone.getDefault()
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = activeTz
+            isLenient = false
+        }
         val todayKey = MathRepository.todayDateKey(nowMs)
-        val explicitDateKeys = dailyActivities.map { it.dateKey }.toSet()
-        val activityMap = dailyActivities.associateBy { it.dateKey }.toMutableMap()
 
-        // Backfill and accumulate all sessions on dates that do not have an explicit daily_study_activity row
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        // Merge same-date daily activity rows safely and ignore malformed dateKeys
+        val activityMap = mutableMapOf<String, DailyStudyActivityEntity>()
+        dailyActivities.forEach { raw ->
+            if (parseDateKeyToEpochDay(raw.dateKey) == null) return@forEach
+            val sanitized = raw.copy(
+                questionsAttempted = max(0, raw.questionsAttempted),
+                correctCount = max(0, raw.correctCount),
+                wrongCount = max(0, raw.wrongCount),
+                studyTimeSeconds = max(0, raw.studyTimeSeconds),
+                examsCompleted = max(0, raw.examsCompleted),
+                practiceSessionsCompleted = max(0, raw.practiceSessionsCompleted)
+            )
+            val existing = activityMap[sanitized.dateKey]
+            if (existing == null) {
+                activityMap[sanitized.dateKey] = sanitized
+            } else {
+                val useSanitizedTargets = sanitized.updatedAt >= existing.updatedAt
+                val targetQ = if (useSanitizedTargets && sanitized.dailyTargetQuestions > 0) {
+                    sanitized.dailyTargetQuestions
+                } else if (existing.dailyTargetQuestions > 0) {
+                    existing.dailyTargetQuestions
+                } else {
+                    20
+                }
+                val targetM = if (useSanitizedTargets && sanitized.dailyTargetMinutes > 0) {
+                    sanitized.dailyTargetMinutes
+                } else if (existing.dailyTargetMinutes > 0) {
+                    existing.dailyTargetMinutes
+                } else {
+                    15
+                }
+                activityMap[sanitized.dateKey] = existing.copy(
+                    questionsAttempted = existing.questionsAttempted + sanitized.questionsAttempted,
+                    correctCount = existing.correctCount + sanitized.correctCount,
+                    wrongCount = existing.wrongCount + sanitized.wrongCount,
+                    studyTimeSeconds = existing.studyTimeSeconds + sanitized.studyTimeSeconds,
+                    examsCompleted = existing.examsCompleted + sanitized.examsCompleted,
+                    practiceSessionsCompleted = existing.practiceSessionsCompleted + sanitized.practiceSessionsCompleted,
+                    dailyTargetQuestions = targetQ,
+                    dailyTargetMinutes = targetM,
+                    updatedAt = maxOf(existing.updatedAt, sanitized.updatedAt)
+                )
+            }
+        }
+        val explicitQualifyingDateKeys = activityMap.values
+            .filter { isQualifyingActiveDay(it) }
+            .map { it.dateKey }
+            .toSet()
+
+        // Backfill and accumulate all sessions on dates that do not have a qualifying explicit daily_study_activity row
         val backfilledTimestampsByDate = mutableMapOf<String, MutableList<Long>>()
 
         practiceHistory.forEach { h ->
             val key = sdf.format(Date(h.timestamp))
-            if (key !in explicitDateKeys) {
-                val attempted = h.correctCount + h.wrongCount
+            if (key !in explicitQualifyingDateKeys) {
+                val attempted = max(0, h.correctCount) + max(0, h.wrongCount)
                 val dur = max(60, h.durationSeconds)
                 val existing = activityMap[key]
                 if (existing == null) {
                     activityMap[key] = DailyStudyActivityEntity(
                         dateKey = key,
                         questionsAttempted = attempted,
-                        correctCount = h.correctCount,
-                        wrongCount = h.wrongCount,
+                        correctCount = max(0, h.correctCount),
+                        wrongCount = max(0, h.wrongCount),
                         studyTimeSeconds = dur,
                         examsCompleted = if (h.module == "QUIZ") 1 else 0,
                         practiceSessionsCompleted = if (h.module != "QUIZ") 1 else 0
@@ -665,8 +762,8 @@ object LearningAnalyticsEngine {
                 } else {
                     activityMap[key] = existing.copy(
                         questionsAttempted = existing.questionsAttempted + attempted,
-                        correctCount = existing.correctCount + h.correctCount,
-                        wrongCount = existing.wrongCount + h.wrongCount,
+                        correctCount = existing.correctCount + max(0, h.correctCount),
+                        wrongCount = existing.wrongCount + max(0, h.wrongCount),
                         studyTimeSeconds = existing.studyTimeSeconds + dur,
                         examsCompleted = existing.examsCompleted + if (h.module == "QUIZ") 1 else 0,
                         practiceSessionsCompleted = existing.practiceSessionsCompleted + if (h.module != "QUIZ") 1 else 0
@@ -678,18 +775,18 @@ object LearningAnalyticsEngine {
         completedExams.forEach { exam ->
             val refTs = exam.completedAt ?: exam.updatedAt
             val key = sdf.format(Date(refTs))
-            if (key !in explicitDateKeys) {
+            if (key !in explicitQualifyingDateKeys) {
                 val alreadyCountedTs = backfilledTimestampsByDate[key].orEmpty()
                 if (alreadyCountedTs.none { kotlin.math.abs(it - refTs) <= 2500L }) {
-                    val attempted = exam.correctCount + exam.wrongCount
+                    val attempted = max(0, exam.correctCount) + max(0, exam.wrongCount)
                     val dur = max(60, exam.elapsedSeconds)
                     val existing = activityMap[key]
                     if (existing == null) {
                         activityMap[key] = DailyStudyActivityEntity(
                             dateKey = key,
                             questionsAttempted = attempted,
-                            correctCount = exam.correctCount,
-                            wrongCount = exam.wrongCount,
+                            correctCount = max(0, exam.correctCount),
+                            wrongCount = max(0, exam.wrongCount),
                             studyTimeSeconds = dur,
                             examsCompleted = 1,
                             practiceSessionsCompleted = 0
@@ -697,8 +794,8 @@ object LearningAnalyticsEngine {
                     } else {
                         activityMap[key] = existing.copy(
                             questionsAttempted = existing.questionsAttempted + attempted,
-                            correctCount = existing.correctCount + exam.correctCount,
-                            wrongCount = existing.wrongCount + exam.wrongCount,
+                            correctCount = existing.correctCount + max(0, exam.correctCount),
+                            wrongCount = existing.wrongCount + max(0, exam.wrongCount),
                             studyTimeSeconds = existing.studyTimeSeconds + dur,
                             examsCompleted = existing.examsCompleted + 1
                         )
@@ -709,7 +806,7 @@ object LearningAnalyticsEngine {
         }
         quizScores.forEach { q ->
             val key = sdf.format(Date(q.timestamp))
-            if (key !in explicitDateKeys &&
+            if (key !in explicitQualifyingDateKeys &&
                 !q.topicId.startsWith("PRACTICE_") &&
                 !q.topicId.startsWith("MENTAL_MATH_") &&
                 !q.topicId.startsWith("BOOK_") &&
@@ -718,13 +815,14 @@ object LearningAnalyticsEngine {
             ) {
                 val alreadyCountedTs = backfilledTimestampsByDate[key].orEmpty()
                 if (alreadyCountedTs.none { kotlin.math.abs(it - q.timestamp) <= 2500L }) {
-                    val correct = minOf(q.score, q.totalQuestions)
-                    val wrong = max(0, q.totalQuestions - correct)
+                    val safeTotal = max(0, q.totalQuestions)
+                    val correct = minOf(max(0, q.score), safeTotal)
+                    val wrong = max(0, safeTotal - correct)
                     val existing = activityMap[key]
                     if (existing == null) {
                         activityMap[key] = DailyStudyActivityEntity(
                             dateKey = key,
-                            questionsAttempted = q.totalQuestions,
+                            questionsAttempted = safeTotal,
                             correctCount = correct,
                             wrongCount = wrong,
                             studyTimeSeconds = 120,
@@ -733,7 +831,7 @@ object LearningAnalyticsEngine {
                         )
                     } else {
                         activityMap[key] = existing.copy(
-                            questionsAttempted = existing.questionsAttempted + q.totalQuestions,
+                            questionsAttempted = existing.questionsAttempted + safeTotal,
                             correctCount = existing.correctCount + correct,
                             wrongCount = existing.wrongCount + wrong,
                             studyTimeSeconds = existing.studyTimeSeconds + 120,
@@ -746,43 +844,56 @@ object LearningAnalyticsEngine {
         }
 
         val todayEntity = activityMap[todayKey]
-        val latestConfigured = dailyActivities.maxByOrNull { it.updatedAt }
-        val targetQuestions = todayEntity?.dailyTargetQuestions ?: latestConfigured?.dailyTargetQuestions ?: 20
-        val targetMinutes = todayEntity?.dailyTargetMinutes ?: latestConfigured?.dailyTargetMinutes ?: 15
+        val latestConfigured = activityMap.values.maxByOrNull { it.updatedAt }
+        val rawTargetQ = todayEntity?.dailyTargetQuestions ?: latestConfigured?.dailyTargetQuestions ?: 20
+        val rawTargetM = todayEntity?.dailyTargetMinutes ?: latestConfigured?.dailyTargetMinutes ?: 15
+        val targetQuestions = if (rawTargetQ > 0) rawTargetQ else 20
+        val targetMinutes = if (rawTargetM > 0) rawTargetM else 15
 
-        val todayQuestions = todayEntity?.questionsAttempted ?: 0
-        val todayStudySec = todayEntity?.studyTimeSeconds ?: 0
+        val todayQuestions = max(0, todayEntity?.questionsAttempted ?: 0)
+        val todayStudySec = max(0, todayEntity?.studyTimeSeconds ?: 0)
         val todayMinutes = if (todayStudySec > 0) max(1, (todayStudySec / 60.0).roundToInt()) else 0
+        val todayIsActive = isQualifyingActiveDay(todayEntity)
 
         val qProgress = (todayQuestions.toFloat() / max(1, targetQuestions).toFloat()).coerceIn(0f, 1f)
         val tProgress = (todayMinutes.toFloat() / max(1, targetMinutes).toFloat()).coerceIn(0f, 1f)
-        val isTodayGoalMet = todayQuestions >= targetQuestions || todayMinutes >= targetMinutes
+        val isTodayGoalMet = todayIsActive && (todayQuestions >= targetQuestions || todayMinutes >= targetMinutes)
 
-        // Compute streak across calendar days
-        val cal = Calendar.getInstance()
+        // Compute streak & 7-day calendar window anchored at local noon for DST-safe calendar arithmetic
+        val todayNoonCal = parseDateKeyToLocalNoon(todayKey, activeTz)
+            ?: Calendar.getInstance(activeTz).apply {
+                timeInMillis = nowMs
+                set(Calendar.HOUR_OF_DAY, 12)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+        val cal = todayNoonCal.clone() as Calendar
         val last7Points = mutableListOf<DailyActivityPoint>()
         var activeLast7 = 0
         var activeLast30 = 0
 
         for (offset in 29 downTo 0) {
-            cal.timeInMillis = nowMs
+            cal.timeInMillis = todayNoonCal.timeInMillis
             cal.add(Calendar.DAY_OF_YEAR, -offset)
             val key = sdf.format(cal.time)
             val entity = activityMap[key]
-            val qCount = entity?.questionsAttempted ?: 0
-            val cCount = entity?.correctCount ?: 0
-            val dayStudySec = entity?.studyTimeSeconds ?: 0
+            val qCount = max(0, entity?.questionsAttempted ?: 0)
+            val cCount = max(0, entity?.correctCount ?: 0)
+            val dayStudySec = max(0, entity?.studyTimeSeconds ?: 0)
+            val completedSessions = max(0, (entity?.examsCompleted ?: 0) + (entity?.practiceSessionsCompleted ?: 0))
             val mins = if (dayStudySec > 0) max(1, (dayStudySec / 60.0).roundToInt()) else 0
-            val isActive = qCount > 0 || dayStudySec > 0
+            val isActive = isQualifyingActiveDay(entity)
             if (isActive) {
                 activeLast30++
                 if (offset < 7) activeLast7++
             }
             if (offset < 7) {
                 val dayNumBn = cal.get(Calendar.DAY_OF_MONTH).toBengaliDigits()
-                val acc = if (qCount > 0) ((cCount * 100.0) / qCount).roundToInt() else 0
-                val dayGoalMet = qCount >= (entity?.dailyTargetQuestions ?: targetQuestions) ||
-                    mins >= (entity?.dailyTargetMinutes ?: targetMinutes)
+                val acc = if (qCount > 0) ((cCount * 100.0) / qCount).roundToInt().coerceIn(0, 100) else 0
+                val dayTargetQ = (entity?.dailyTargetQuestions ?: targetQuestions).let { if (it > 0) it else targetQuestions }
+                val dayTargetM = (entity?.dailyTargetMinutes ?: targetMinutes).let { if (it > 0) it else targetMinutes }
+                val dayGoalMet = isActive && (qCount >= dayTargetQ || mins >= dayTargetM)
                 last7Points.add(
                     DailyActivityPoint(
                         dateKey = key,
@@ -790,7 +901,11 @@ object LearningAnalyticsEngine {
                         questionsAttempted = qCount,
                         accuracyPercent = acc,
                         studyMinutes = mins,
-                        goalMet = dayGoalMet
+                        goalMet = dayGoalMet,
+                        studyTimeSeconds = dayStudySec,
+                        completedSessions = completedSessions,
+                        isActive = isActive,
+                        isToday = (offset == 0)
                     )
                 )
             }
@@ -798,7 +913,7 @@ object LearningAnalyticsEngine {
 
         // Unrestricted, DST-safe current & best consecutive active day streak across full history
         val activeEpochDays = activityMap.values
-            .filter { it.questionsAttempted > 0 || it.studyTimeSeconds > 0 }
+            .filter { isQualifyingActiveDay(it) }
             .mapNotNull { parseDateKeyToEpochDay(it.dateKey) }
             .distinct()
             .sorted()

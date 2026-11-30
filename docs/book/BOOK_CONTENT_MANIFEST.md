@@ -1,10 +1,13 @@
 # Math Master — BOOK Module Complete Content Coverage Manifest
 
-**Source Material**: Bangladesh National Curriculum and Textbook Board (NCTB) Mathematics Textbooks (Classes 6, 7, 8, and 9–10).
-**Total Textbooks**: 4
-**Total Chapters**: 47 (8 + 11 + 11 + 17)
-**Total PDF Pages**: 894 raw PDF pages across 4 files (161 + 181 + 190 + 362; 832+ textbook content pages)
-**Page Synchronization Rule**: Across all four NCTB PDFs, front-matter occupies PDF pages 1–5 (cover, title page, preface, and table of contents), so `pdfPage = printedPage + 5`.
+> **Current Asset & Provenance Notice (Packet A-07 / Packet B-03 / Packet B-06 Reconciliation):**
+> - **Structured Digital Content Coverage:** All **4 NCTB textbooks (`47` chapters)** are completely covered offline in `BookCurriculumClass6.kt`, `BookCurriculumClass7.kt`, `BookCurriculumClass8.kt`, and `BookCurriculumClass910.kt`, with explicit item-level `BookContentProvenance` (`B-03`: `PAGE_PINNED`, `LESSON_REFERENCE`, `CHAPTER_FALLBACK`, `UNVERIFIED_SOURCE`).
+> - **Bundled PDF Availability (`app/src/main/assets/books/`):** **`class_6.pdf`** (`161` pp.), **`class_7.pdf`** (`181` pp.), and **`class_8.pdf`** (`190` pp.) are bundled on disk (`532` PDF pages total). **`class_9_10.pdf` is currently unavailable/missing on disk**; Class 9–10 uses the **`A-07` Structured Digital Reader fallback** rather than native PDF rendering (Section 4 below documents the historical 362-page Class 9–10 structured chapter layout).
+
+**Source Material**: Bangladesh National Curriculum and Textbook Board (NCTB) Mathematics Textbooks (Classes 6, 7, 8, and 9–10).  
+**Total Structured Textbooks**: 4 (`47` chapters: `8 + 11 + 11 + 17`)  
+**Current On-Disk Bundled PDFs**: 3 files (`class_6.pdf`, `class_7.pdf`, `class_8.pdf` = `532` PDF pages; `class_9_10.pdf` missing on disk, modeled span `894` pages)  
+**Page Synchronization Rule**: Front-matter occupies PDF pages 1–5 (`pdfPage = printedPage + 5` for bundled Classes 6–8).
 
 ---
 

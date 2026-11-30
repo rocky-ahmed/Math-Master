@@ -1,15 +1,24 @@
 package com.example
 
+import android.app.Application
 import android.content.Context
+import android.os.Looper
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.example.math.AlgebraFormulaProvider
 import com.example.math.BengaliNumberFormatter
+import com.example.math.DefaultMonotonicClock
 import com.example.math.FormulaLibraryProvider
 import com.example.math.FormulaSubject
 import com.example.math.MentalMathCategory
 import com.example.math.MentalMathDifficulty
 import com.example.math.MentalMathGenerator
 import com.example.math.MentalMathMode
+import com.example.math.MonotonicClock
 import com.example.math.MultiplicationProvider
 import com.example.math.PracticeCategory
 import com.example.math.PracticeDifficulty
@@ -19,20 +28,155 @@ import com.example.math.QuizGenerator
 import com.example.math.QuizTopic
 import com.example.math.SquareCubeProvider
 import com.example.math.TableRange
+import com.example.ui.MathViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class ExampleRobolectricTest {
+
+    private var trackedViewModelStore: ViewModelStore? = null
+    private val trackedViewModels = mutableListOf<MathViewModel>()
+
+    @Before
+    fun setUpTestIsolation() {
+        trackedViewModels.clear()
+        trackedViewModelStore = null
+        drainMainLooperBounded(timeoutMs = 2_000L)
+    }
+
+    @After
+    fun tearDownTestIsolation() {
+        val cleanupTimeoutMs = 10_000L
+        try {
+            if (trackedViewModels.isNotEmpty()) {
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                val scopeJobs = trackedViewModels.mapNotNull { it.viewModelScope.coroutineContext[Job] }
+                trackedViewModelStore?.clear()
+                val deadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(cleanupTimeoutMs)
+                while (scopeJobs.any { !it.isCompleted }) {
+                    Shadows.shadowOf(Looper.getMainLooper()).idle()
+                    if (scopeJobs.all { it.isCompleted }) break
+                    if (System.nanoTime() > deadlineNs) {
+                        val activeCount = scopeJobs.count { !it.isCompleted }
+                        throw AssertionError(
+                            "Timed out after ${cleanupTimeoutMs}ms waiting for $activeCount tracked MathViewModel viewModelScope job(s) to finish cancellation"
+                        )
+                    }
+                    Thread.sleep(10)
+                }
+            }
+            drainMainLooperBounded(timeoutMs = 2_000L)
+        } finally {
+            trackedViewModels.clear()
+            trackedViewModelStore = null
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    private fun createTrackedViewModel(
+        app: Application,
+        clock: MonotonicClock = DefaultMonotonicClock(),
+        savedStateHandle: SavedStateHandle = SavedStateHandle()
+    ): MathViewModel {
+        val store = trackedViewModelStore ?: ViewModelStore().also { trackedViewModelStore = it }
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return MathViewModel(
+                    application = app,
+                    clock = clock,
+                    savedStateHandle = savedStateHandle
+                ) as T
+            }
+        }
+        val key = "tracked_math_vm_${trackedViewModels.size}"
+        val vm = ViewModelProvider(store, factory)[key, MathViewModel::class.java]
+        trackedViewModels.add(vm)
+        return vm
+    }
+
+    private fun drainMainLooperBounded(timeoutMs: Long = 2_000L) {
+        val mainShadow = Shadows.shadowOf(Looper.getMainLooper())
+        val deadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        repeat(10) {
+            mainShadow.idle()
+            if (System.nanoTime() > deadlineNs) return
+        }
+    }
+
+    private fun runSuspendTestPumpingMainLooper(
+        timeoutMs: Long = 20_000L,
+        testName: String = "suspend test",
+        block: suspend CoroutineScope.() -> Unit
+    ) {
+        val failure = AtomicReference<Throwable?>(null)
+        val supervisor = SupervisorJob()
+        val scope = CoroutineScope(supervisor + Dispatchers.IO)
+        val job = scope.launch {
+            try {
+                block()
+            } catch (t: Throwable) {
+                failure.set(t)
+            }
+        }
+        val deadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        try {
+            while (!job.isCompleted) {
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                if (job.isCompleted) break
+                if (System.nanoTime() > deadlineNs) {
+                    job.cancel(
+                        CancellationException("$testName timed out after ${timeoutMs}ms while pumping Robolectric Main Looper")
+                    )
+                    val cancelDeadlineNs = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(2_000L)
+                    while (!job.isCompleted && System.nanoTime() < cancelDeadlineNs) {
+                        Shadows.shadowOf(Looper.getMainLooper()).idle()
+                        Thread.sleep(10)
+                    }
+                    throw AssertionError("$testName timed out after ${timeoutMs}ms waiting for completion")
+                }
+                Thread.sleep(10)
+            }
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        } finally {
+            supervisor.cancel()
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+        failure.get()?.let { throw it }
+    }
+
+    private fun <T> runSuspendResult(
+        timeoutMs: Long = 20_000L,
+        testName: String = "suspend test",
+        block: suspend CoroutineScope.() -> T
+    ): T {
+        val resultRef = AtomicReference<T>()
+        runSuspendTestPumpingMainLooper(timeoutMs = timeoutMs, testName = testName) {
+            resultRef.set(block())
+        }
+        return resultRef.get()
+    }
 
     @Test
     fun `verify app name resource`() {
@@ -44,7 +188,12 @@ class ExampleRobolectricTest {
     @Test
     fun `verify MainActivity launches without crash`() {
         val controller = org.robolectric.Robolectric.buildActivity(MainActivity::class.java).setup()
-        assertNotNull(controller.get())
+        try {
+            assertNotNull(controller.get())
+        } finally {
+            controller.pause().stop().destroy()
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
     }
 
     @Test
@@ -155,7 +304,7 @@ class ExampleRobolectricTest {
     fun `verify math viewmodel creation and streak initialization`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
         app.getSharedPreferences("math_master_prefs", Context.MODE_PRIVATE).edit().clear().commit()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
         assertEquals(0, viewModel.streakDays.value)
         assertEquals(0, viewModel.longestStreak.value)
         assertEquals(7, viewModel.weeklyActivities.value.size)
@@ -192,7 +341,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify customization state and persistence`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // Initial default state
         assertEquals(com.example.ui.customization.CustomLayoutType.GRID, viewModel.customizationState.value.global.layoutType)
@@ -244,21 +393,21 @@ class ExampleRobolectricTest {
     @Test
     fun `verify theme mode persistence across ViewModel instances`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel1 = com.example.ui.MathViewModel(app)
+        val viewModel1 = createTrackedViewModel(app)
 
         // Set Dark theme
         viewModel1.setThemeMode(com.example.ui.theme.AppThemeMode.DARK)
         assertEquals(com.example.ui.theme.AppThemeMode.DARK, viewModel1.themeMode.value)
 
         // New ViewModel instance should restore DARK from SharedPreferences
-        val viewModel2 = com.example.ui.MathViewModel(app)
+        val viewModel2 = createTrackedViewModel(app)
         assertEquals(com.example.ui.theme.AppThemeMode.DARK, viewModel2.themeMode.value)
 
         // Set Light theme
         viewModel2.setThemeMode(com.example.ui.theme.AppThemeMode.LIGHT)
         assertEquals(com.example.ui.theme.AppThemeMode.LIGHT, viewModel2.themeMode.value)
 
-        val viewModel3 = com.example.ui.MathViewModel(app)
+        val viewModel3 = createTrackedViewModel(app)
         assertEquals(com.example.ui.theme.AppThemeMode.LIGHT, viewModel3.themeMode.value)
 
         // Set System default
@@ -269,7 +418,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify full quiz 10 of 10 completion, final score, next quiz, retry, review, and return to quiz list`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // Start Multiplication Quiz
         viewModel.startQuiz(QuizTopic.MULTIPLICATION, 10)
@@ -335,7 +484,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify quiz session state with partial score 7 of 10`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         viewModel.startQuiz(QuizTopic.SQUARES_CUBES, 10)
         for (i in 0 until 10) {
@@ -358,7 +507,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify all customization options and categories reset`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // Test all Layout types
         com.example.ui.customization.CustomLayoutType.values().forEach { layoutType ->
@@ -477,7 +626,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify formula library bookmark integration and screen navigation`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // Test navigation to FormulaLibrary
         viewModel.navigateTo(com.example.ui.Screen.FormulaLibrary)
@@ -536,7 +685,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify practice lab session execution answer checking duplicate submit protection and completion stats`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // Start session: Fractions, Medium, 5 questions
         viewModel.startPracticeSession(PracticeCategory.FRACTIONS, PracticeDifficulty.MEDIUM, 5)
@@ -599,7 +748,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify practice lab retry review mode and category exit navigation`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         viewModel.startPracticeSession(PracticeCategory.PERCENTAGES, PracticeDifficulty.EASY, 5)
         var session = viewModel.practiceSession.value
@@ -676,7 +825,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify mental math scoring, combo multiplier, streak, and duplicate answer prevention`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // Start Fixed Questions challenge: Addition, Medium (+20 base points), 5 questions
         viewModel.startMentalMathChallenge(
@@ -757,7 +906,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify mental math timer countdown and completion when time reaches zero`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
         val testClock = object : com.example.math.MonotonicClock {
             var timeMs = 100000L
             override fun elapsedRealtime() = timeMs
@@ -805,7 +954,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify delayed timer updates do not extend session and remaining time never becomes negative`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
         val testClock = object : com.example.math.MonotonicClock {
             var timeMs = 100000L
             override fun elapsedRealtime() = timeMs
@@ -863,7 +1012,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify mental math retry, review mode, and setup exit navigation`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         viewModel.startMentalMathChallenge(
             category = MentalMathCategory.SQUARES,
@@ -896,7 +1045,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify all 12 home modules navigation and stack back-navigation`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         assertEquals(com.example.ui.Screen.Home, viewModel.currentScreen)
         assertEquals(listOf(com.example.ui.Screen.Home), viewModel.screenStack.value)
@@ -929,7 +1078,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify home dashboard grid layout default configuration and migration`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         val customState = viewModel.customizationState.value
         assertEquals(com.example.ui.customization.CustomLayoutType.GRID, customState.global.layoutType)
@@ -958,7 +1107,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify practice lab hint system unlimited mode adaptive difficulty and keypad input`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         viewModel.startPracticeSession(
             category = PracticeCategory.ARITHMETIC,
@@ -996,7 +1145,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify interactive quiz modes previous navigation numerical answer and review incorrect`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         assertEquals(8, QuizTopic.values().size)
 
@@ -1196,7 +1345,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify practice lab true false format keypad retry incorrect and tutor bengali input`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // 1. Start Practice Lab in TRUE_FALSE format
         viewModel.startPracticeSession(
@@ -1243,7 +1392,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify all 9 mental math challenge modes and all 6 interactive quiz modes execute end to end`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // 1. Verify all 9 MentalMathMode entries exist and initialize valid sessions
         val allMentalModes = MentalMathMode.values()
@@ -1283,10 +1432,10 @@ class ExampleRobolectricTest {
 
     @Test
     fun `verify full end to end persistence across application restart for bookmark quiz practice formula and customization`() {
-        kotlinx.coroutines.runBlocking {
-            val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-            val controller = org.robolectric.Robolectric.buildActivity(MainActivity::class.java).setup()
-            val viewModel1 = com.example.ui.MathViewModel(app)
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val controller = org.robolectric.Robolectric.buildActivity(MainActivity::class.java).setup()
+        try {
+            val viewModel1 = createTrackedViewModel(app)
 
             // 1. Create a bookmark and open a formula
             val formula = FormulaLibraryProvider.allFormulas.first()
@@ -1337,44 +1486,81 @@ class ExampleRobolectricTest {
             viewModel1.updatePreviewGlobal { it.copy(layoutType = com.example.ui.customization.CustomLayoutType.COMFORTABLE_LIST) }
             viewModel1.saveCustomization()
 
-            // Allow background coroutines to flush to Room SQLite database
+            // Allow background coroutines to flush to Room SQLite database while pumping Main Looper
             val dao = com.example.data.db.MathDatabase.getDatabase(app).mathDao()
-            repeat(15) {
-                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
-                if (dao.getAllTopicAnalytics().first().any { it.topicId == PracticeCategory.RATIOS.id }) {
-                    return@repeat
+            runSuspendTestPumpingMainLooper(
+                timeoutMs = 15_000L,
+                testName = "verify full end to end persistence flush"
+            ) {
+                repeat(15) {
+                    if (dao.getAllTopicAnalytics().first().any { it.topicId == PracticeCategory.RATIOS.id }) {
+                        return@runSuspendTestPumpingMainLooper
+                    }
+                    kotlinx.coroutines.delay(50)
                 }
-                kotlinx.coroutines.delay(50)
             }
 
             // 5. Simulate Activity restart and new ViewModel instance
             controller.recreate()
-            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
-            val viewModel2 = com.example.ui.MathViewModel(app)
-            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            val viewModel2 = createTrackedViewModel(app)
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
 
-            val savedBookmarks = dao.getAllBookmarks().first()
-            assertTrue("Bookmark must persist across restart", savedBookmarks.any { it.id == formula.id })
-
-            val savedQuizScores = dao.getAllQuizScores().first()
-            assertTrue("Quiz score must persist across restart", savedQuizScores.any { it.topicId == QuizTopic.ALGEBRA.id && it.percentage == 100 })
-
-            val savedPracticeHistory = dao.getAllPracticeHistory().first()
-            assertTrue("Practice session history must persist across restart", savedPracticeHistory.any { it.topicId == PracticeCategory.RATIOS.id })
-
-            val savedAnalytics = dao.getAllTopicAnalytics().first()
-            assertTrue("Topic analytics must persist across restart", savedAnalytics.any { it.topicId == PracticeCategory.RATIOS.id })
-
-            val savedRecentFormulas = dao.getRecentFormulas().first()
-            assertTrue("Recently viewed formula must persist across restart", savedRecentFormulas.any { it.formulaId == formula.id })
+            val (savedBookmarks, savedQuizScores, savedPracticeHistory, savedAnalytics, savedRecentFormulas) =
+                runSuspendResult(
+                    timeoutMs = 15_000L,
+                    testName = "verify full end to end persistence queries"
+                ) {
+                    listOf(
+                        dao.getAllBookmarks().first(),
+                        dao.getAllQuizScores().first(),
+                        dao.getAllPracticeHistory().first(),
+                        dao.getAllTopicAnalytics().first(),
+                        dao.getRecentFormulas().first()
+                    )
+                }
+            @Suppress("UNCHECKED_CAST")
+            assertTrue(
+                "Bookmark must persist across restart",
+                (savedBookmarks as List<com.example.data.model.BookmarkEntity>).any { it.id == formula.id }
+            )
+            @Suppress("UNCHECKED_CAST")
+            assertTrue(
+                "Quiz score must persist across restart",
+                (savedQuizScores as List<com.example.data.model.QuizScoreEntity>).any {
+                    it.topicId == QuizTopic.ALGEBRA.id && it.percentage == 100
+                }
+            )
+            @Suppress("UNCHECKED_CAST")
+            assertTrue(
+                "Practice session history must persist across restart",
+                (savedPracticeHistory as List<com.example.data.model.PracticeHistoryEntity>).any {
+                    it.topicId == PracticeCategory.RATIOS.id
+                }
+            )
+            @Suppress("UNCHECKED_CAST")
+            assertTrue(
+                "Topic analytics must persist across restart",
+                (savedAnalytics as List<com.example.data.model.TopicAnalyticsEntity>).any {
+                    it.topicId == PracticeCategory.RATIOS.id
+                }
+            )
+            @Suppress("UNCHECKED_CAST")
+            assertTrue(
+                "Recently viewed formula must persist across restart",
+                (savedRecentFormulas as List<com.example.data.model.RecentFormulaEntity>).any {
+                    it.formulaId == formula.id
+                }
+            )
 
             assertEquals(com.example.ui.theme.AppThemeMode.DARK, viewModel2.themeMode.value)
             assertEquals(
                 com.example.ui.customization.CustomLayoutType.COMFORTABLE_LIST,
                 viewModel2.customizationState.value.global.layoutType
             )
+        } finally {
             controller.pause().stop().destroy()
-            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
         }
     }
 
@@ -1383,7 +1569,7 @@ class ExampleRobolectricTest {
     fun `verify landscape and all screen destinations compose without error`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
         val controller = org.robolectric.Robolectric.buildActivity(MainActivity::class.java).setup()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         val allScreens = listOf(
             com.example.ui.Screen.Home,
@@ -1622,7 +1808,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify examination center full lifecycle palette navigation review marking clear answer and confirmation`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         viewModel.startConfiguredExam(
             com.example.math.ExamConfig(
@@ -1838,7 +2024,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify all 5 priority 3 secondary module upgrades formula calculator solver history visual checks real numbers and bcs mode`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // 1. Formula Library Interactive Variable Calculator & Mini-Quiz
         val firstFormula = FormulaLibraryProvider.allFormulas.first() // (a + b)^2
@@ -1913,7 +2099,7 @@ class ExampleRobolectricTest {
     @Test
     fun test50thBcsSyllabusVersionSwitchingAndProvenanceAudit() {
         val context = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(context)
+        val viewModel = createTrackedViewModel(context)
 
         // Verify default syllabus version is 50th BCS (20 marks, 4 marks per unit)
         assertEquals(
@@ -2307,7 +2493,7 @@ class ExampleRobolectricTest {
     @Test
     fun `verify BookViewModel navigation search practice and interactive labs`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         // Navigate to BookHub -> BookDetail -> BookChapterOverview -> BookLesson -> BookPdfReader -> BookInteractiveLab
         viewModel.openBookHub()
@@ -2479,47 +2665,51 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `regression BUG-01 book mistake spaced revision id normalization and unresolve toggle`() = kotlinx.coroutines.runBlocking {
-        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val db = com.example.data.db.MathDatabase.getInstance(app)
-        val dao = db.mathDao()
-        val repo = com.example.data.repository.MathRepository(dao)
+    fun `regression BUG-01 book mistake spaced revision id normalization and unresolve toggle`() =
+        runSuspendTestPumpingMainLooper(
+            timeoutMs = 20_000L,
+            testName = "regression BUG-01"
+        ) {
+            val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+            val db = com.example.data.db.MathDatabase.getInstance(app)
+            val dao = db.mathDao()
+            val repo = com.example.data.repository.MathRepository(dao)
 
-        // Record mistake with already-prefixed questionId "mistake_c6_q1"
-        repo.recordBookQuestionMistake(
-            questionId = "mistake_c6_q1",
-            bookId = "class_6",
-            chapterNumber = 1,
-            questionPromptBn = "মৌলিক সংখ্যা কোনটি?",
-            wrongAnswerBn = "৯",
-            correctAnswerBn = "৭",
-            explanationBn = "৭ মৌলিক সংখ্যা",
-            sourceProvenance = "ORIGINAL_TEXTBOOK",
-            chapterTitleBn = "স্বাভাবিক সংখ্যা ও ভগ্নাংশ"
-        )
+            // Record mistake with already-prefixed questionId "mistake_c6_q1"
+            repo.recordBookQuestionMistake(
+                questionId = "mistake_c6_q1",
+                bookId = "class_6",
+                chapterNumber = 1,
+                questionPromptBn = "মৌলিক সংখ্যা কোনটি?",
+                wrongAnswerBn = "৯",
+                correctAnswerBn = "৭",
+                explanationBn = "৭ মৌলিক সংখ্যা",
+                sourceProvenance = "ORIGINAL_TEXTBOOK",
+                chapterTitleBn = "স্বাভাবিক সংখ্যা ও ভগ্নাংশ"
+            )
 
-        // Verify spaced revision item is NOT double-prefixed ("mistake_mistake_c6_q1")
-        val revItem = dao.getBookSpacedRevisionById("mistake_c6_q1")
-        assertNotNull("Spaced revision item should use single mistake_ prefix", revItem)
-        val doublePrefixed = dao.getBookSpacedRevisionById("mistake_mistake_c6_q1")
-        assertNull("Double-prefixed spaced revision item must not be created", doublePrefixed)
+            // Verify spaced revision item is NOT double-prefixed ("mistake_mistake_c6_q1")
+            val revItem = dao.getBookSpacedRevisionById("mistake_c6_q1")
+            assertNotNull("Spaced revision item should use single mistake_ prefix", revItem)
+            val doublePrefixed = dao.getBookSpacedRevisionById("mistake_mistake_c6_q1")
+            assertNull("Double-prefixed spaced revision item must not be created", doublePrefixed)
 
-        // Mark mistake resolved = true
-        repo.markBookMistakeResolved("mistake_c6_q1", resolved = true)
-        assertTrue(dao.getBookMistakeById("mistake_c6_q1")?.isResolved == true)
+            // Mark mistake resolved = true
+            repo.markBookMistakeResolved("mistake_c6_q1", resolved = true)
+            assertTrue(dao.getBookMistakeById("mistake_c6_q1")?.isResolved == true)
 
-        // Mark mistake resolved = false (toggle back to unresolved)
-        repo.markBookMistakeResolved("mistake_c6_q1", resolved = false)
-        assertFalse(
-            "markBookMistakeResolved(id, false) must unresolve the mistake",
-            dao.getBookMistakeById("mistake_c6_q1")?.isResolved ?: true
-        )
-    }
+            // Mark mistake resolved = false (toggle back to unresolved)
+            repo.markBookMistakeResolved("mistake_c6_q1", resolved = false)
+            assertFalse(
+                "markBookMistakeResolved(id, false) must unresolve the mistake",
+                dao.getBookMistakeById("mistake_c6_q1")?.isResolved ?: true
+            )
+        }
 
     @Test
-    fun `regression BUG-02 bookmarks routing for BOOK_PAGE, BCS_PREP, and book_formula items`() = kotlinx.coroutines.runBlocking {
+    fun `regression BUG-02 bookmarks routing for BOOK_PAGE, BCS_PREP, and book_formula items`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val vm = com.example.ui.MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         val firstChapter = com.example.math.BookCurriculumRepository.getChapters(com.example.math.BookId.CLASS_7).first()
         val firstFormula = firstChapter.formulas.first()
@@ -2551,29 +2741,33 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `regression BUG-03 BCS exam profile cold-start restoration and BUG-04 bookId lesson progress isolation`() = kotlinx.coroutines.runBlocking {
+    fun `regression BUG-03 BCS exam profile cold-start restoration and BUG-04 bookId lesson progress isolation`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
         val db = com.example.data.db.MathDatabase.getInstance(app)
         val repo = com.example.data.repository.MathRepository(db.mathDao())
 
         // Save BCS Legacy profile into Room DB
-        repo.saveBcsUserProfile(
-            com.example.data.model.BcsUserProfileEntity(
-                profileId = "active_profile",
-                selectedExamProfileId = com.example.math.BcsExamProfile.BCS_LEGACY_PRELIM.id,
-                onboardingCompleted = true,
-                currentStageIndex = 3,
-                dailyTargetMinutes = 45,
-                dailyTargetQuestions = 30,
-                officialExamDateEpochMs = 1800000000000L
+        runSuspendTestPumpingMainLooper(testName = "regression BUG-03 saveBcsUserProfile") {
+            repo.saveBcsUserProfile(
+                com.example.data.model.BcsUserProfileEntity(
+                    profileId = "active_profile",
+                    selectedExamProfileId = com.example.math.BcsExamProfile.BCS_LEGACY_PRELIM.id,
+                    onboardingCompleted = true,
+                    currentStageIndex = 3,
+                    dailyTargetMinutes = 45,
+                    dailyTargetQuestions = 30,
+                    officialExamDateEpochMs = 1800000000000L
+                )
             )
-        )
+        }
 
         // Instantiate a fresh MathViewModel to simulate cold start
-        val freshVm = com.example.ui.MathViewModel(app)
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        kotlinx.coroutines.delay(50)
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        val freshVm = createTrackedViewModel(app)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        runSuspendTestPumpingMainLooper(testName = "regression BUG-03 settle profile") {
+            kotlinx.coroutines.delay(50)
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(
             "Fresh ViewModel must sync selectedBcsExamProfile from persisted Room profile",
@@ -2586,17 +2780,18 @@ class ExampleRobolectricTest {
         )
 
         // Verify BUG-04: Lesson completion check isolates by bookId
-        repo.upsertBookLessonProgress(
-            bookId = com.example.math.BookId.CLASS_6.id,
-            chapterNumber = 1,
-            lessonId = "shared_lesson_id",
-            isCompleted = true,
-            miniCheckPassed = true,
-            timeSpentDeltaSeconds = 20
-        )
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
-        kotlinx.coroutines.delay(50)
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        runSuspendTestPumpingMainLooper(testName = "regression BUG-04 upsertBookLessonProgress") {
+            repo.upsertBookLessonProgress(
+                bookId = com.example.math.BookId.CLASS_6.id,
+                chapterNumber = 1,
+                lessonId = "shared_lesson_id",
+                isCompleted = true,
+                miniCheckPassed = true,
+                timeSpentDeltaSeconds = 20
+            )
+            kotlinx.coroutines.delay(50)
+        }
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
 
         assertFalse(
             "Lesson completed in CLASS_6 must not report completed for CLASS_7",
@@ -2620,9 +2815,9 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `adversarial Visual Math 2_0 duplicate checkpoint guard and 24-bit EGL depth fallback`() = kotlinx.coroutines.runBlocking {
+    fun `adversarial Visual Math 2_0 duplicate checkpoint guard and 24-bit EGL depth fallback`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val vm = com.example.ui.MathViewModel(app)
+        val vm = createTrackedViewModel(app)
 
         // First completion of checkpoint records true
         val firstRecord = vm.recordVisualMathCheckpoint(
@@ -2654,7 +2849,7 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `regression BUG-80 Daily Study Goal persists across new calendar days and syncs between Home Timer and Dashboard`() = kotlinx.coroutines.runBlocking {
+    fun `regression BUG-80 Daily Study Goal persists across new calendar days and syncs between Home Timer and Dashboard`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
         val db = com.example.data.db.MathDatabase.getInstance(app)
         val dao = db.mathDao()
@@ -2663,26 +2858,28 @@ class ExampleRobolectricTest {
         val baseNowMs = System.currentTimeMillis() + 86_400_000L * 30L
         val day1Ms = baseNowMs
         val day2Ms = baseNowMs + 86_400_000L
-        repo.updateDailyStudyTargets(targetQuestions = 45, targetMinutes = 60, timestampMs = day1Ms)
+        runSuspendTestPumpingMainLooper(testName = "regression BUG-80 day1-day2") {
+            repo.updateDailyStudyTargets(targetQuestions = 45, targetMinutes = 60, timestampMs = day1Ms)
 
-        // Recording activity on Day 2 must inherit Day 1's custom targets (45 questions, 60 minutes) instead of resetting to 20/15
-        repo.recordDailyStudyDelta(
-            questionsAttemptedDelta = 5,
-            correctDelta = 4,
-            wrongDelta = 1,
-            studyTimeSecondsDelta = 120,
-            examsCompletedDelta = 0,
-            practiceSessionsCompletedDelta = 1,
-            timestampMs = day2Ms
-        )
+            // Recording activity on Day 2 must inherit Day 1's custom targets (45 questions, 60 minutes) instead of resetting to 20/15
+            repo.recordDailyStudyDelta(
+                questionsAttemptedDelta = 5,
+                correctDelta = 4,
+                wrongDelta = 1,
+                studyTimeSecondsDelta = 120,
+                examsCompletedDelta = 0,
+                practiceSessionsCompletedDelta = 1,
+                timestampMs = day2Ms
+            )
 
-        val day2Row = dao.getLatestDailyStudyActivity()
-        assertNotNull(day2Row)
-        assertEquals(45, day2Row?.dailyTargetQuestions)
-        assertEquals(60, day2Row?.dailyTargetMinutes)
+            val day2Row = dao.getLatestDailyStudyActivity()
+            assertNotNull(day2Row)
+            assertEquals(45, day2Row?.dailyTargetQuestions)
+            assertEquals(60, day2Row?.dailyTargetMinutes)
+        }
 
         // Verify ViewModel bidirectional sync between Home Study Timer and Dashboard targets
-        val vm = com.example.ui.MathViewModel(app)
+        val vm = createTrackedViewModel(app)
         vm.updateDailyStudyTargets(targetQuestions = 35, targetMinutes = 50)
         assertEquals(50, vm.studySessionTimer.value.dailyGoalMinutes)
 
@@ -2691,11 +2888,13 @@ class ExampleRobolectricTest {
 
         // Verify repository minutes-only sync preserves configured question target
         val day3Ms = day2Ms + 86_400_000L
-        repo.updateDailyStudyTargets(targetQuestions = 35, targetMinutes = 50, timestampMs = day3Ms)
-        repo.updateDailyStudyTargetMinutesOnly(targetMinutes = 75, timestampMs = day3Ms + 1000L)
-        val day3Row = dao.getLatestDailyStudyActivity()
-        assertEquals(75, day3Row?.dailyTargetMinutes)
-        assertEquals(35, day3Row?.dailyTargetQuestions)
+        runSuspendTestPumpingMainLooper(testName = "regression BUG-80 day3") {
+            repo.updateDailyStudyTargets(targetQuestions = 35, targetMinutes = 50, timestampMs = day3Ms)
+            repo.updateDailyStudyTargetMinutesOnly(targetMinutes = 75, timestampMs = day3Ms + 1000L)
+            val day3Row = dao.getLatestDailyStudyActivity()
+            assertEquals(75, day3Row?.dailyTargetMinutes)
+            assertEquals(35, day3Row?.dailyTargetQuestions)
+        }
     }
 
     @Test
@@ -2737,39 +2936,44 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `regression BUG-83 unresolving Book mistake syncs unified_mistake_notebook and submitBookPracticeAnswer guards blank input`() = kotlinx.coroutines.runBlocking {
+    fun `regression BUG-83 unresolving Book mistake syncs unified_mistake_notebook and submitBookPracticeAnswer guards blank input`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
         val db = com.example.data.db.MathDatabase.getInstance(app)
         val dao = db.mathDao()
         val repo = com.example.data.repository.MathRepository(dao)
 
-        repo.recordBookQuestionMistake(
-            questionId = "mistake_c6_q99",
-            bookId = com.example.math.BookId.CLASS_6.id,
-            chapterNumber = 1,
-            questionPromptBn = "১২ ও ১৮ এর গ.সা.গু. কত?",
-            wrongAnswerBn = "৩",
-            correctAnswerBn = "৬",
-            explanationBn = "গ.সা.গু. ৬",
-            sourceProvenance = "ORIGINAL_TEXTBOOK",
-            chapterTitleBn = "স্বাভাবিক সংখ্যা ও ভগ্নাংশ"
-        )
-        assertEquals(false, dao.getUnifiedMistakeByKey("BOOK_c6_q99")?.resolved)
+        runSuspendTestPumpingMainLooper(
+            timeoutMs = 20_000L,
+            testName = "regression BUG-83 mistake sync"
+        ) {
+            repo.recordBookQuestionMistake(
+                questionId = "mistake_c6_q99",
+                bookId = com.example.math.BookId.CLASS_6.id,
+                chapterNumber = 1,
+                questionPromptBn = "১২ ও ১৮ এর গ.সা.গু. কত?",
+                wrongAnswerBn = "৩",
+                correctAnswerBn = "৬",
+                explanationBn = "গ.সা.গু. ৬",
+                sourceProvenance = "ORIGINAL_TEXTBOOK",
+                chapterTitleBn = "স্বাভাবিক সংখ্যা ও ভগ্নাংশ"
+            )
+            assertEquals(false, dao.getUnifiedMistakeByKey("BOOK_c6_q99")?.resolved)
 
-        repo.markBookMistakeResolved("mistake_c6_q99", resolved = true)
-        assertEquals(true, dao.getBookMistakeById("mistake_c6_q99")?.isResolved)
-        assertEquals(true, dao.getUnifiedMistakeByKey("BOOK_c6_q99")?.resolved)
+            repo.markBookMistakeResolved("mistake_c6_q99", resolved = true)
+            assertEquals(true, dao.getBookMistakeById("mistake_c6_q99")?.isResolved)
+            assertEquals(true, dao.getUnifiedMistakeByKey("BOOK_c6_q99")?.resolved)
 
-        repo.markBookMistakeResolved("mistake_c6_q99", resolved = false)
-        assertEquals(false, dao.getBookMistakeById("mistake_c6_q99")?.isResolved)
-        assertEquals(
-            "Unresolving a Book mistake must also mark unified_mistake_notebook entry as unresolved",
-            false,
-            dao.getUnifiedMistakeByKey("BOOK_c6_q99")?.resolved
-        )
+            repo.markBookMistakeResolved("mistake_c6_q99", resolved = false)
+            assertEquals(false, dao.getBookMistakeById("mistake_c6_q99")?.isResolved)
+            assertEquals(
+                "Unresolving a Book mistake must also mark unified_mistake_notebook entry as unresolved",
+                false,
+                dao.getUnifiedMistakeByKey("BOOK_c6_q99")?.resolved
+            )
+        }
 
         // Verify submitBookPracticeAnswer ignores blank submissions when no option is selected and text input is blank
-        val vm = com.example.ui.MathViewModel(app)
+        val vm = createTrackedViewModel(app)
         vm.startBookPractice(com.example.math.BookId.CLASS_6, 1)
         assertFalse(vm.bookPracticeSession.value.isAnswerSubmitted)
         vm.submitBookPracticeAnswer()
@@ -2777,7 +2981,7 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `regression BUG-81 Study Timer 2_0 midnight date rollover resets daily counters cleanly`() = kotlinx.coroutines.runBlocking {
+    fun `regression BUG-81 Study Timer 2_0 midnight date rollover resets daily counters cleanly`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
         val prefs = app.getSharedPreferences("math_master_prefs", android.content.Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
@@ -2805,18 +3009,29 @@ class ExampleRobolectricTest {
         }
         assertEquals("MathDatabase v11 must contain all 21 existing @Entity tables plus bcs_goal_credit_records", expectedEntityTables, actualTables)
 
-        suspend fun awaitRoomCondition(predicate: suspend () -> Boolean) {
-            repeat(40) {
-                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
-                if (predicate()) return
-                kotlinx.coroutines.delay(15)
+        fun awaitRoomCondition(predicate: suspend () -> Boolean) {
+            runSuspendTestPumpingMainLooper(
+                timeoutMs = 10_000L,
+                testName = "BUG-81 awaitRoomCondition"
+            ) {
+                repeat(40) {
+                    if (predicate()) return@runSuspendTestPumpingMainLooper
+                    kotlinx.coroutines.delay(15)
+                }
             }
-            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        fun getDailyRow(dateKey: String) = runSuspendResult(
+            timeoutMs = 10_000L,
+            testName = "BUG-81 getDailyStudyActivityByDate($dateKey)"
+        ) {
+            dao.getDailyStudyActivityByDate(dateKey)
         }
 
         var fakeDateKey = "2099-01-01"
         var fakeElapsedRealtimeMs = 100_000L
-        val vm = com.example.ui.MathViewModel(app)
+        val vm = createTrackedViewModel(app)
         vm.currentDateKeyProvider = { fakeDateKey }
         vm.clock = object : com.example.math.MonotonicClock {
             override fun elapsedRealtime(): Long = fakeElapsedRealtimeMs
@@ -2840,8 +3055,8 @@ class ExampleRobolectricTest {
             val row = dao.getDailyStudyActivityByDate(day1)
             row?.studyTimeSeconds == 60 && row.practiceSessionsCompleted == 1
         }
-        assertEquals(60, dao.getDailyStudyActivityByDate(day1)?.studyTimeSeconds)
-        assertEquals(1, dao.getDailyStudyActivityByDate(day1)?.practiceSessionsCompleted)
+        assertEquals(60, getDailyRow(day1)?.studyTimeSeconds)
+        assertEquals(1, getDailyRow(day1)?.practiceSessionsCompleted)
 
         // Roll over to day2 with zero pending seconds
         fakeDateKey = day2
@@ -2851,7 +3066,7 @@ class ExampleRobolectricTest {
         assertEquals(0, vm.studySessionTimer.value.completedSessionsToday)
         assertEquals(60, vm.studySessionTimer.value.allTimeTotalSeconds)
         assertEquals(0, vm.studySessionTimer.value.unrecordedDbSeconds)
-        assertEquals("No empty record should be created on day2 when rolling over with 0 pending seconds", null, dao.getDailyStudyActivityByDate(day2))
+        assertEquals("No empty record should be created on day2 when rolling over with 0 pending seconds", null, getDailyRow(day2))
 
         // ---------------------------------------------------------------------
         // Scenario 2 & 3: Midnight with pending seconds (unrecordedDbSeconds > 0)
@@ -2884,10 +3099,10 @@ class ExampleRobolectricTest {
             val row3 = dao.getDailyStudyActivityByDate(day3)
             row2?.studyTimeSeconds == 20 && row3?.studyTimeSeconds == 25 && row3.practiceSessionsCompleted == 1
         }
-        assertEquals("Previous-day pending 20s must be flushed to day2", 20, dao.getDailyStudyActivityByDate(day2)?.studyTimeSeconds)
-        assertEquals(0, dao.getDailyStudyActivityByDate(day2)?.practiceSessionsCompleted)
-        assertEquals("day3 studyTimeSeconds must be 25s (no day2 seconds leaked into day3)", 25, dao.getDailyStudyActivityByDate(day3)?.studyTimeSeconds)
-        assertEquals(1, dao.getDailyStudyActivityByDate(day3)?.practiceSessionsCompleted)
+        assertEquals("Previous-day pending 20s must be flushed to day2", 20, getDailyRow(day2)?.studyTimeSeconds)
+        assertEquals(0, getDailyRow(day2)?.practiceSessionsCompleted)
+        assertEquals("day3 studyTimeSeconds must be 25s (no day2 seconds leaked into day3)", 25, getDailyRow(day3)?.studyTimeSeconds)
+        assertEquals(1, getDailyRow(day3)?.practiceSessionsCompleted)
 
         // ---------------------------------------------------------------------
         // Scenario 4: App backgrounded immediately before midnight and foregrounded afterward (day4 -> day5)
@@ -2920,9 +3135,9 @@ class ExampleRobolectricTest {
             val row5 = dao.getDailyStudyActivityByDate(day5)
             row4?.studyTimeSeconds == 18 && row5?.studyTimeSeconds == 14 && row5.practiceSessionsCompleted == 1
         }
-        assertEquals("day4 must remain 18s with no duplicate flush", 18, dao.getDailyStudyActivityByDate(day4)?.studyTimeSeconds)
-        assertEquals("day5 must record 14s", 14, dao.getDailyStudyActivityByDate(day5)?.studyTimeSeconds)
-        assertEquals(1, dao.getDailyStudyActivityByDate(day5)?.practiceSessionsCompleted)
+        assertEquals("day4 must remain 18s with no duplicate flush", 18, getDailyRow(day4)?.studyTimeSeconds)
+        assertEquals("day5 must record 14s", 14, getDailyRow(day5)?.studyTimeSeconds)
+        assertEquals(1, getDailyRow(day5)?.practiceSessionsCompleted)
 
         // ---------------------------------------------------------------------
         // Scenario 5: Multiple sessions spanning a date boundary (day5 -> day6)
@@ -2965,13 +3180,13 @@ class ExampleRobolectricTest {
             row5?.studyTimeSeconds == 64 && row5.practiceSessionsCompleted == 2 &&
                 row6?.studyTimeSeconds == 55 && row6.practiceSessionsCompleted == 2
         }
-        assertEquals(64, dao.getDailyStudyActivityByDate(day5)?.studyTimeSeconds)
-        assertEquals(2, dao.getDailyStudyActivityByDate(day5)?.practiceSessionsCompleted)
-        assertEquals(55, dao.getDailyStudyActivityByDate(day6)?.studyTimeSeconds)
-        assertEquals(2, dao.getDailyStudyActivityByDate(day6)?.practiceSessionsCompleted)
+        assertEquals(64, getDailyRow(day5)?.studyTimeSeconds)
+        assertEquals(2, getDailyRow(day5)?.practiceSessionsCompleted)
+        assertEquals(55, getDailyRow(day6)?.studyTimeSeconds)
+        assertEquals(2, getDailyRow(day6)?.practiceSessionsCompleted)
 
         val sumAcrossDays = listOf(day1, day2, day3, day4, day5, day6).sumOf { key ->
-            dao.getDailyStudyActivityByDate(key)?.studyTimeSeconds ?: 0
+            getDailyRow(key)?.studyTimeSeconds ?: 0
         }
         assertEquals("Sum of per-day Room studyTimeSeconds across day1..day6 must equal allTimeTotalSeconds (242s) with zero duplicate records", 242, sumAcrossDays)
 
@@ -2985,20 +3200,20 @@ class ExampleRobolectricTest {
             .putString("study_timer_active_date_key", day6)
             .commit()
 
-        val coldStartVm = com.example.ui.MathViewModel(app)
+        val coldStartVm = createTrackedViewModel(app)
         assertEquals("Cold start must synchronously sanitize study_timer_unrecorded_db_sec to 0 (BUG-78)", 0, prefs.getInt("study_timer_unrecorded_db_sec", -1))
         awaitRoomCondition {
             dao.getDailyStudyActivityByDate(day6)?.studyTimeSeconds == 74
         }
-        assertEquals("Cold-start recovered 19s must be attributed to day6 (55 + 19 = 74)", 74, dao.getDailyStudyActivityByDate(day6)?.studyTimeSeconds)
+        assertEquals("Cold-start recovered 19s must be attributed to day6 (55 + 19 = 74)", 74, getDailyRow(day6)?.studyTimeSeconds)
         coldStartVm.setStudyTimerVisibility(false)
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
     }
 
     @Test
     fun `regression BUG-84 module exit helpers preserve navigation context snapshot stack`() {
         val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val viewModel = com.example.ui.MathViewModel(app)
+        val viewModel = createTrackedViewModel(app)
 
         viewModel.navigateTo(com.example.ui.Screen.Tables)
         viewModel.openTable(14)

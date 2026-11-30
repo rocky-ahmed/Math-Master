@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +45,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -71,6 +74,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,12 +85,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.math.AnalyticsTimeFilter
 import com.example.math.BookCurriculumRepository
 import com.example.math.BookId
+import com.example.math.DailyActivityPoint
 import com.example.math.LearningAnalyticsEngine
 import com.example.math.TopicMasteryReport
 import com.example.math.TopicMasteryStatus
 import com.example.math.toBengaliDigits
 import com.example.ui.MathViewModel
 import com.example.ui.Screen
+import com.example.ui.customization.ColorUtils
 import com.example.ui.rememberManagedLazyListState
 import com.example.ui.rememberManagedScrollState
 import com.example.ui.rememberManagedUiState
@@ -301,7 +308,8 @@ fun DashboardScreen(viewModel: MathViewModel, modifier: Modifier = Modifier) {
                         .testTag("dashboard_daily_goal_card"),
                     shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 ) {
                     Column(
@@ -321,7 +329,7 @@ fun DashboardScreen(viewModel: MathViewModel, modifier: Modifier = Modifier) {
                                 Icon(
                                     Icons.Default.LocalFireDepartment,
                                     contentDescription = null,
-                                    tint = Color(0xFFE65100),
+                                    tint = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.size(28.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -408,35 +416,69 @@ fun DashboardScreen(viewModel: MathViewModel, modifier: Modifier = Modifier) {
 
                         Spacer(modifier = Modifier.height(12.dp))
                         // 7-day Activity Calendar strip
+                        val colorScheme = MaterialTheme.colorScheme
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("dashboard_activity_strip"),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             goal.last7DaysActivity.forEach { dayPt ->
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = when {
-                                            dayPt.goalMet -> Color(0xFF2E7D32)
-                                            dayPt.questionsAttempted > 0 -> MaterialTheme.colorScheme.primary
-                                            else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
-                                        },
-                                        modifier = Modifier.size(30.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text(
-                                                text = dayPt.shortLabelBn,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = if (dayPt.questionsAttempted > 0) Color.White else MaterialTheme.colorScheme.onSurface
+                                val visualStyle = resolveActivityStripDayVisualStyle(
+                                    dayPt = dayPt,
+                                    colorScheme = colorScheme
+                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .testTag("dashboard_activity_day_${dayPt.dateKey}")
+                                        .semantics(mergeDescendants = false) {
+                                            contentDescription = visualStyle.contentDescriptionBn
+                                        }
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .then(
+                                                if (visualStyle.todayRingColor != null) {
+                                                    Modifier.border(
+                                                        width = 2.dp,
+                                                        color = visualStyle.todayRingColor,
+                                                        shape = CircleShape
+                                                    )
+                                                } else {
+                                                    Modifier
+                                                }
                                             )
+                                    ) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = visualStyle.containerColor,
+                                            contentColor = visualStyle.contentColor,
+                                            border = visualStyle.borderColor?.let { BorderStroke(1.dp, it) },
+                                            modifier = Modifier
+                                                .size(28.dp)
+                                                .testTag("dashboard_activity_circle_${dayPt.dateKey}")
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(
+                                                    text = dayPt.shortLabelBn,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = visualStyle.contentColor,
+                                                    modifier = Modifier.testTag("dashboard_activity_label_${dayPt.dateKey}")
+                                                )
+                                            }
                                         }
                                     }
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = "${dayPt.questionsAttempted.toBengaliDigits()}টি",
+                                        text = visualStyle.metricLabelBn,
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 10.sp
+                                        fontSize = 10.sp,
+                                        color = colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.testTag("dashboard_activity_metric_${dayPt.dateKey}")
                                     )
                                 }
                             }
@@ -1138,3 +1180,125 @@ private fun KpiMetricCard(
         }
     }
 }
+
+internal enum class ActivityStripDayVisualState {
+    INACTIVE,
+    ACTIVE_STUDY_TIME_ONLY,
+    ACTIVE_QUESTIONS,
+    GOAL_MET
+}
+
+internal data class ActivityStripDayVisualStyle(
+    val state: ActivityStripDayVisualState,
+    val containerColor: Color,
+    val contentColor: Color,
+    val borderColor: Color?,
+    val todayRingColor: Color?,
+    val metricLabelBn: String,
+    val contentDescriptionBn: String
+)
+
+internal fun resolveActivityStripDayVisualStyle(
+    dayPt: DailyActivityPoint,
+    colorScheme: ColorScheme,
+    opaqueCardBackdrop: Color = colorScheme.primaryContainer
+): ActivityStripDayVisualStyle {
+    val state = when {
+        dayPt.goalMet -> ActivityStripDayVisualState.GOAL_MET
+        dayPt.isActive && dayPt.questionsAttempted > 0 -> ActivityStripDayVisualState.ACTIVE_QUESTIONS
+        dayPt.isActive -> ActivityStripDayVisualState.ACTIVE_STUDY_TIME_ONLY
+        else -> ActivityStripDayVisualState.INACTIVE
+    }
+
+    val safeBackdrop = if (opaqueCardBackdrop.alpha >= 0.999f) {
+        opaqueCardBackdrop
+    } else {
+        ColorUtils.compositeOver(opaqueCardBackdrop, Color(0xFF0F172A))
+    }
+
+    val rawContainer: Color
+    val rawContent: Color
+    val rawBorder: Color?
+    when (state) {
+        ActivityStripDayVisualState.GOAL_MET -> {
+            rawContainer = colorScheme.secondary
+            rawContent = colorScheme.onSecondary
+            rawBorder = null
+        }
+        ActivityStripDayVisualState.ACTIVE_QUESTIONS -> {
+            rawContainer = colorScheme.primary
+            rawContent = colorScheme.onPrimary
+            rawBorder = null
+        }
+        ActivityStripDayVisualState.ACTIVE_STUDY_TIME_ONLY -> {
+            rawContainer = colorScheme.tertiary
+            rawContent = colorScheme.onTertiary
+            rawBorder = null
+        }
+        ActivityStripDayVisualState.INACTIVE -> {
+            rawContainer = colorScheme.surface
+            rawContent = colorScheme.onSurface
+            rawBorder = colorScheme.outline
+        }
+    }
+
+    val safeContainer = if (rawContainer.alpha >= 0.999f) {
+        rawContainer
+    } else {
+        ColorUtils.compositeOver(rawContainer, safeBackdrop)
+    }
+
+    val safeContent = ColorUtils.suggestAccessibleColor(
+        foreground = rawContent,
+        background = safeContainer,
+        parentSurface = safeBackdrop,
+        minRatio = ColorUtils.REQUIRED_TEXT_CONTRAST_RATIO
+    )
+
+    val safeBorder = rawBorder?.let {
+        ColorUtils.suggestAccessibleColor(
+            foreground = it,
+            background = safeContainer,
+            parentSurface = safeBackdrop,
+            minRatio = ColorUtils.REQUIRED_NON_TEXT_CONTRAST_RATIO
+        )
+    }
+
+    val todayRingColor = if (dayPt.isToday) {
+        ColorUtils.suggestAccessibleColor(
+            foreground = colorScheme.onPrimaryContainer,
+            background = colorScheme.primaryContainer,
+            parentSurface = safeBackdrop,
+            minRatio = ColorUtils.REQUIRED_NON_TEXT_CONTRAST_RATIO
+        )
+    } else {
+        null
+    }
+
+    val metricLabelBn = if (dayPt.questionsAttempted > 0 || !dayPt.isActive) {
+        "${dayPt.questionsAttempted.toBengaliDigits()}টি"
+    } else {
+        "${dayPt.studyMinutes.toBengaliDigits()} মি."
+    }
+
+    val statusDescBn = when (state) {
+        ActivityStripDayVisualState.GOAL_MET -> "দৈনিক লক্ষ্য অর্জিত"
+        ActivityStripDayVisualState.ACTIVE_QUESTIONS -> "প্রশ্ন অনুশীলন সক্রিয়"
+        ActivityStripDayVisualState.ACTIVE_STUDY_TIME_ONLY -> "অধ্যয়ন সময় সক্রিয়"
+        ActivityStripDayVisualState.INACTIVE -> "কোনো অধ্যয়ন কার্যক্রম নেই"
+    }
+    val todaySuffix = if (dayPt.isToday) ", আজকের দিন" else ""
+    val contentDescriptionBn =
+        "${dayPt.dateKey}: দিন ${dayPt.shortLabelBn}$todaySuffix, $statusDescBn, ${dayPt.questionsAttempted.toBengaliDigits()}টি প্রশ্ন, ${dayPt.studyMinutes.toBengaliDigits()} মিনিট"
+
+    return ActivityStripDayVisualStyle(
+        state = state,
+        containerColor = safeContainer,
+        contentColor = safeContent,
+        borderColor = safeBorder,
+        todayRingColor = todayRingColor,
+        metricLabelBn = metricLabelBn,
+        contentDescriptionBn = contentDescriptionBn
+    )
+}
+

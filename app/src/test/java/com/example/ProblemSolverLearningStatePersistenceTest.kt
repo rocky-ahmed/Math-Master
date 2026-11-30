@@ -2,6 +2,7 @@ package com.example
 
 import android.app.Application
 import android.content.Context
+import android.os.Looper
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -89,6 +90,44 @@ class ProblemSolverLearningStatePersistenceTest {
         composeTestRule.waitForIdle()
     }
 
+    private fun waitUntilMain(
+        timeoutMs: Long = 5_000L,
+        failureMessage: () -> String,
+        condition: () -> Boolean
+    ) {
+        val deadlineMs = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+            composeTestRule.waitForIdle()
+            if (condition()) return
+            if (System.currentTimeMillis() >= deadlineMs) {
+                throw AssertionError(failureMessage())
+            }
+            Thread.sleep(20)
+            Shadows.shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    private fun waitForSolveAndHistory(
+        viewModel: MathViewModel,
+        expectedHistoryCount: Int,
+        timeoutMs: Long = 5_000L
+    ) {
+        waitUntilMain(
+            timeoutMs = timeoutMs,
+            failureMessage = {
+                val actualCount = runBlocking(Dispatchers.IO) { repository.allSolverHistory.first().size }
+                "Timed out waiting for solver calculation and persistence completion: " +
+                    "isSolverPersistenceInFlight=${viewModel.isSolverPersistenceInFlight.value}, " +
+                    "solverHistoryCount=$actualCount (expected $expectedHistoryCount)"
+            }
+        ) {
+            !viewModel.isSolverPersistenceInFlight.value &&
+                runBlocking(Dispatchers.IO) { repository.allSolverHistory.first().size } == expectedHistoryCount
+        }
+        composeTestRule.waitForIdle()
+    }
+
     @Test
     fun allFourPanelsHintsAndSelfCheckAttempt_persistAcrossLearningQuickBcsLearningRoundTrip() {
         val (store, viewModel) = createViewModel()
@@ -107,13 +146,7 @@ class ProblemSolverLearningStatePersistenceTest {
             composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
             composeTestRule.waitForIdle()
 
-            runBlocking(Dispatchers.IO) {
-                var retries = 0
-                while (repository.allSolverHistory.first().isEmpty() && retries < 20) {
-                    Thread.sleep(25)
-                    retries++
-                }
-            }
+            waitForSolveAndHistory(viewModel, expectedHistoryCount = 1)
             assertEquals(1, runBlocking(Dispatchers.IO) { repository.allSolverHistory.first().size })
 
             // Customize all 4 panels on Step 1 + Step 2 simple panel
@@ -199,8 +232,9 @@ class ProblemSolverLearningStatePersistenceTest {
             // Problem A: expand panels, reveal hints, type self-check attempt
             scrollToSection(3)
             composeTestRule.onNodeWithTag("arithmetic_input_field").performScrollTo().performTextReplacement("(১২ + ৮) × ৩")
-            composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
             composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
+            waitForSolveAndHistory(viewModel, expectedHistoryCount = 1)
 
             scrollToSection(4)
             composeTestRule.onNodeWithTag("step_1_chip_simple").performScrollTo().performClick()
@@ -214,8 +248,9 @@ class ProblemSolverLearningStatePersistenceTest {
             // Switch to genuinely different Problem B and solve
             scrollToSection(3)
             composeTestRule.onNodeWithTag("arithmetic_input_field").performScrollTo().performTextReplacement("(১৫ + ৫) × ৪")
-            composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
             composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
+            waitForSolveAndHistory(viewModel, expectedHistoryCount = 2)
 
             // Problem B must start fresh without inheriting Problem A's expansions or hints
             scrollToSection(4)
@@ -244,8 +279,9 @@ class ProblemSolverLearningStatePersistenceTest {
             // Solve Problem A and customize Step 1 state
             scrollToSection(3)
             composeTestRule.onNodeWithTag("arithmetic_input_field").performScrollTo().performTextReplacement("(১২ + ৮) × ৩")
-            composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
             composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
+            waitForSolveAndHistory(viewModel, expectedHistoryCount = 1)
 
             scrollToSection(4)
             composeTestRule.onNodeWithTag("step_1_chip_simple").performScrollTo().performClick()
@@ -262,8 +298,9 @@ class ProblemSolverLearningStatePersistenceTest {
 
             // Re-enter and solve the exact same problem -> must open clean, not carrying over pre-reset hints/panels
             composeTestRule.onNodeWithTag("arithmetic_input_field").performScrollTo().performTextReplacement("(১২ + ৮) × ৩")
-            composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
             composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithTag("solve_problem_btn").performScrollTo().performClick()
+            waitForSolveAndHistory(viewModel, expectedHistoryCount = 2)
 
             scrollToSection(4)
             composeTestRule.onNodeWithTag("step_1_chip_simple").performScrollTo().assertIsNotSelected()
