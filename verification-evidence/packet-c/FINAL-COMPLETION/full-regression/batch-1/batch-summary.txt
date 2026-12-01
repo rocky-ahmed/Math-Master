@@ -1,0 +1,11 @@
+batch-1: classes=10 tests=158 passed=158 failures=0 errors=0 skipped=0
+TEST-com.example.ExampleUnitTest.xml: tests=1 passed=1 failures=0 errors=0 skipped=0 time=0.008s (cmp=OK)
+TEST-com.example.MathProblemSolverUnitTest.xml: tests=55 passed=55 failures=0 errors=0 skipped=0 time=0.471s (cmp=OK)
+TEST-com.example.NumberSystemUnitTest.xml: tests=17 passed=17 failures=0 errors=0 skipped=0 time=0.026s (cmp=OK)
+TEST-com.example.Phase1ValidationAndIntegrityUnitTest.xml: tests=14 passed=14 failures=0 errors=0 skipped=0 time=0.116s (cmp=OK)
+TEST-com.example.Phase3DatabaseTransactionAndHistoryTest.xml: tests=9 passed=9 failures=0 errors=0 skipped=0 time=19.95s (cmp=OK)
+TEST-com.example.RoomHardeningAndConcurrencyTest.xml: tests=6 passed=6 failures=0 errors=0 skipped=0 time=1.776s (cmp=OK)
+TEST-com.example.RoomTransactionAtomicityAndRollbackTest.xml: tests=6 passed=6 failures=0 errors=0 skipped=0 time=1.388s (cmp=OK)
+TEST-com.example.RoomV11EndToEndMigrationIntegrityTest.xml: tests=3 passed=3 failures=0 errors=0 skipped=0 time=0.95s (cmp=OK)
+TEST-com.example.StudyTimerCrashSafePersistenceUnitTest.xml: tests=11 passed=11 failures=0 errors=0 skipped=0 time=2.884s (cmp=OK)
+TEST-com.example.VisualMathExplorerUnitTest.xml: tests=36 passed=36 failures=0 errors=0 skipped=0 time=0.427s (cmp=OK)

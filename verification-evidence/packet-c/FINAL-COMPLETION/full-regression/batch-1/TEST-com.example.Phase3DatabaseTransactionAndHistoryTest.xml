@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.Phase3DatabaseTransactionAndHistoryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:26:00.485Z" hostname="localhost" time="19.95">
+  <properties/>
+  <testcase name="a04_recordBcsTopicProgress_concurrentMultiProfileMultiTopicIsolationAndDatabaseRecreationPersistence" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="11.337"/>
+  <testcase name="a05_completePracticeSessionAtomically_duplicateAndConcurrentCompletionsAndDatabaseRecreationIdempotency" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="0.854"/>
+  <testcase name="unboundedHistoryBeyond500AndEscapedLearnedTableCount" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="5.435"/>
+  <testcase name="a05_completePracticeSessionAtomically_allFourModulesPersistScoreHistoryAnalyticsAndRollbackCleanlyOnMidTransactionFailure" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="0.202"/>
+  <testcase name="a04_recordBcsTopicProgress_concurrentUpdatesSameTopicAndProfilePreserveAllAccumulations" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="0.19"/>
+  <testcase name="otherTransactionalWrites_rollbackCompletelyOnSqlTriggerFailure" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="0.246"/>
+  <testcase name="queryCallback_measuresSqlStatementsAndSingleTopLevelTransactionBoundary" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="0.152"/>
+  <testcase name="a05_viewModelFourModules_practiceLabMentalMathNumberSystemAndBookPracticeCommitAtomicallyOnce" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="0.879"/>
+  <testcase name="finalizeExamAttempt_preSeededRollbackTriggerPreservesAllTables_thenCommitsAtomically" classname="com.example.Phase3DatabaseTransactionAndHistoryTest" time="0.229"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

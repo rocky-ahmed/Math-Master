@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsGoalCreditRecoveryRepositoryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:32:24.416Z" hostname="localhost" time="0.641">
+  <properties/>
+  <testcase name="test5_cleanupDeletesPendingOnly_preservesCreditedExamHistoryAndGoals" classname="com.example.BcsGoalCreditRecoveryRepositoryTest" time="0.089"/>
+  <testcase name="test6_concurrentCleanupAndCredit_serializedWithoutDoubleIncrementOrCreditedDeletion" classname="com.example.BcsGoalCreditRecoveryRepositoryTest" time="0.257"/>
+  <testcase name="test4_invalidLedgerStatus_failsClosedWithoutModifyingRecordOrGoals" classname="com.example.BcsGoalCreditRecoveryRepositoryTest" time="0.067"/>
+  <testcase name="test1_legacyReceiptReconciliation_marksPendingCreditedWithoutGoalMutation" classname="com.example.BcsGoalCreditRecoveryRepositoryTest" time="0.078"/>
+  <testcase name="test2_alreadyCredited_returnsTrueWithoutChangingCreditedAtOrMutatingGoals" classname="com.example.BcsGoalCreditRecoveryRepositoryTest" time="0.067"/>
+  <testcase name="test3_missingLedger_returnsFalseWithoutFabricatingRowOrMutatingGoals" classname="com.example.BcsGoalCreditRecoveryRepositoryTest" time="0.074"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,62 @@
+{
+  "batch-1": [
+    "ExampleUnitTest",
+    "MathProblemSolverUnitTest",
+    "NumberSystemUnitTest",
+    "Phase1ValidationAndIntegrityUnitTest",
+    "VisualMathExplorerUnitTest",
+    "RoomV11EndToEndMigrationIntegrityTest",
+    "RoomTransactionAtomicityAndRollbackTest",
+    "RoomHardeningAndConcurrencyTest",
+    "Phase3DatabaseTransactionAndHistoryTest",
+    "StudyTimerCrashSafePersistenceUnitTest"
+  ],
+  "batch-2": [
+    "BcsGoalCreditMigration10To11Test",
+    "BcsGoalCreditDaoTransactionTest",
+    "BcsGoalCreditRepositoryTest",
+    "BcsGoalCreditRecoveryRepositoryTest",
+    "BcsGoalCreditIsolationRegressionTest",
+    "BcsGoalCreditCompletedAttemptReconciliationTest",
+    "BcsGoalCreditStartupRecoveryTest",
+    "BcsGoalCreditViewModelEnqueueTest",
+    "BcsPreparationCenterUnitTest"
+  ],
+  "batch-3": [
+    "Phase1ProblemSolverUiIntegrationTest",
+    "Phase1SolverPersistenceVisibilityTest",
+    "ProblemSolverLearningStatePersistenceTest",
+    "ProblemSolverModernUiRedesignTest",
+    "ProblemSolverPostRedesignAcceptanceTest",
+    "PrincipalAuditBug87To92RegressionTest",
+    "Phase3ConcurrencyAndSolverCancellationTest",
+    "StudyTimerCompactLayoutRegressionTest"
+  ],
+  "batch-4": [
+    "Phase2AccessibilityAndContrastTest",
+    "Phase2CustomizationEngineTest",
+    "Phase2ResponsiveLayoutTest",
+    "Phase2StateRestorationUnitTest",
+    "UiSpacingAndLayoutAuditUnitTest"
+  ],
+  "batch-5": [
+    "ApplicationWideScrollRestorationUnitTest",
+    "BookContentProvenanceRegressionTest",
+    "HomeNavigationAndOrderingUnitTest",
+    "PacketBDashboardActivityAndContrastTest",
+    "PacketBStreakAndActivityRegressionTest",
+    "Phase3KeyIsolationAndNavigationTest",
+    "Phase3MemoryAndPdfCacheTest",
+    "PrincipalAuditBug94To97RegressionTest",
+    "UiUxBugRemediationRegressionTest",
+    "UnknownBookmarkCategoryRegressionTest"
+  ],
+  "batch-6": [
+    "ComprehensiveAuditBugFixRegressionTest",
+    "EcosystemUpgradeV7UnitTest",
+    "Phase4Wp41IntegrityRegressionTest"
+  ],
+  "batch-7": [
+    "ExampleRobolectricTest"
+  ]
+}

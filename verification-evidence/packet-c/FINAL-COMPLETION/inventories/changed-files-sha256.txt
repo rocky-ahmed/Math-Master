@@ -1,0 +1,4 @@
+82bd0cdf340681938602e6a6e3299201ef2038315853664fb8e732f0ccaa05bb  app/src/main/java/com/example/data/db/MathDao.kt
+37bce210b16512828620f918a8992121043884399e0d612b60c5e5214f0c3f21  app/src/main/java/com/example/data/repository/MathRepository.kt
+2fdf19ebab1d6c5a5e2a5bf401dfd498b834491eaf80111820b8e00c63564736  app/src/main/java/com/example/ui/MathViewModel.kt
+d1948a9d38ea38fc12a8ed3f8cc160011e8df1aaaee4d7809a50496823bfec98  app/src/test/java/com/example/RoomHardeningAndConcurrencyTest.kt

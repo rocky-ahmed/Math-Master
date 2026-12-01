@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsPreparationCenterUnitTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:27:16.787Z" hostname="localhost" time="0.861">
+  <properties/>
+  <testcase name="testHomeNavigationAndBcsMathematicalReasoningCard" classname="com.example.BcsPreparationCenterUnitTest" time="0.042"/>
+  <testcase name="testModule13And14TransformationUpgrade_9Domains_14Modes_CrossModuleBridge_and_9BookModes" classname="com.example.BcsPreparationCenterUnitTest" time="0.125"/>
+  <testcase name="testFinalBpscProfileAccuracy_51stSpecial_Written008_009_LegacyScoping_and_DomainMapping" classname="com.example.BcsPreparationCenterUnitTest" time="0.033"/>
+  <testcase name="testBcsExamProfilesAndOfficialBpscMarksDistribution" classname="com.example.BcsPreparationCenterUnitTest" time="0.047"/>
+  <testcase name="testBcsMathematicalReasoning14thGridModuleIntegrity" classname="com.example.BcsPreparationCenterUnitTest" time="0.037"/>
+  <testcase name="testBcsMathGuide16PartLessonsAndIntegrations" classname="com.example.BcsPreparationCenterUnitTest" time="0.039"/>
+  <testcase name="testViewModelBcsIntegration" classname="com.example.BcsPreparationCenterUnitTest" time="0.043"/>
+  <testcase name="testBookOfflinePackagedNctbPdfs_RealMultiMegabyteAssets_and_ContentCompleteness47Chapters" classname="com.example.BcsPreparationCenterUnitTest" time="0.275"/>
+  <testcase name="testBcsPreparationStages" classname="com.example.BcsPreparationCenterUnitTest" time="0.046"/>
+  <testcase name="testBcsRoomV6MigrationAndPersistence" classname="com.example.BcsPreparationCenterUnitTest" time="0.061"/>
+  <testcase name="testRoomV8ProfileIsolation_and_MathEdgeCaseEvaluation" classname="com.example.BcsPreparationCenterUnitTest" time="0.06"/>
+  <testcase name="testBcsMentalAbilityCurriculumAndDiagrams" classname="com.example.BcsPreparationCenterUnitTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

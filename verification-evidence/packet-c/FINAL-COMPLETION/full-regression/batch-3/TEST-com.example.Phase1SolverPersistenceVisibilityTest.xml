@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.Phase1SolverPersistenceVisibilityTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:37:01.838Z" hostname="localhost" time="4.502">
+  <properties/>
+  <testcase name="persistenceSuccess_insertsHistoryOnceUpdatesAnalyticsOnceAndEmitsNoFailureEvent" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.262"/>
+  <testcase name="concurrencyAndIdenticalSubsequentSolve_blocksReentrancyAndAllowsPostCompletionInsert" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.318"/>
+  <testcase name="uiLifecycle_navigatingAwayBeforeFailureOrWithPendingEventPreventsStaleSnackbarOnReopen" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="1.472"/>
+  <testcase name="localCacheUpdateFailure_remainsIsolatedFromRoomPersistenceOutcomeAndIsSuccess" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.253"/>
+  <testcase name="uiLifecycle_configurationRecreationDeliversPendingOnceAndNeverReplaysConsumedNotification" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.579"/>
+  <testcase name="uiVerification_startedFailuresShowBengaliSnackbarKeepSolutionAndSuccessRemainsSilent" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.603"/>
+  <testcase name="cancellationException_isRethrownWithoutFailureOutcomeAndReleasesInFlightGuard" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.159"/>
+  <testcase name="analyticsUpdateFailure_preservesCommittedHistoryRowWithoutDuplicateAndEmitsAccurateFeedback" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.211"/>
+  <testcase name="historyPersistenceFailure_emitsHistorySaveFailedSkipsAnalyticsAndReleasesGuard" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.133"/>
+  <testcase name="uiLifecycle_failureWhileStoppedDeliveredOnceOnStartAndRecompositionDoesNotReplay" classname="com.example.Phase1SolverPersistenceVisibilityTest" time="0.494"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

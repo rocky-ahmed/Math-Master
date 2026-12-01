@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.Phase2ResponsiveLayoutTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:38:01.428Z" hostname="localhost" time="1.789">
+  <properties/>
+  <testcase name="tablesGrid_collapsesToSingleFullWidthColumnOn320dpAt150PercentFontScale" classname="com.example.Phase2ResponsiveLayoutTest" time="0.284"/>
+  <testcase name="homeGrid_collapsesToSingleFullWidthColumnOn320dpAt150PercentFontScale" classname="com.example.Phase2ResponsiveLayoutTest" time="0.269"/>
+  <testcase name="quizzesChips_wrapCleanlyInside320dpViewport" classname="com.example.Phase2ResponsiveLayoutTest" time="0.245"/>
+  <testcase name="simultaneousEquationInputs_all2x2And3x3FieldsAreAtLeast96dpWideWithoutOverlapOn320dp" classname="com.example.Phase2ResponsiveLayoutTest" time="0.448"/>
+  <testcase name="customizeChips_wrapCleanlyInside320dpViewport" classname="com.example.Phase2ResponsiveLayoutTest" time="0.202"/>
+  <testcase name="resolveEffectiveGridColumns_preventsDoublePaddingAndDropsToSingleColumnOn320dp150Percent" classname="com.example.Phase2ResponsiveLayoutTest" time="0.102"/>
+  <testcase name="homeGrid_rendersMultiColumnCardsOnTabletViewport" classname="com.example.Phase2ResponsiveLayoutTest" time="0.231"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.VisualMathExplorerUnitTest" tests="36" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:26:27.535Z" hostname="localhost" time="0.427">
+  <properties/>
+  <testcase name="testAdversarialAudit_VolumeFillInvertedFrustumNegativeFractionsAndAlgebraDistribution" classname="com.example.VisualMathExplorerUnitTest" time="0.023"/>
+  <testcase name="testAdversarialAudit_NetUnfoldRigidIsometryCyclesAndFrustumCoplanarity" classname="com.example.VisualMathExplorerUnitTest" time="0.009"/>
+  <testcase name="testCubeVolumeFormulaVisualization" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testVisualMath20_NewFourSolidsMensurationAndNonLinearVolumeFill" classname="com.example.VisualMathExplorerUnitTest" time="0.002"/>
+  <testcase name="testMath3DEngineMensurationAllSixSolids" classname="com.example.VisualMathExplorerUnitTest" time="0.003"/>
+  <testcase name="testBug45_BestStreakBeyond365DaysAndHistoricalStreakWithoutTruncation" classname="com.example.VisualMathExplorerUnitTest" time="0.065"/>
+  <testcase name="testZeroDenominatorHandledSafely" classname="com.example.VisualMathExplorerUnitTest" time="0.0"/>
+  <testcase name="testProperFractionAnalysis" classname="com.example.VisualMathExplorerUnitTest" time="0.0"/>
+  <testcase name="testBug47_EffectiveAnswersMapIncludesPendingUncheckedSelections" classname="com.example.VisualMathExplorerUnitTest" time="0.015"/>
+  <testcase name="testBug45_MultiSessionSameDayBackfillAccumulation" classname="com.example.VisualMathExplorerUnitTest" time="0.011"/>
+  <testcase name="testBug50AndBug51_TrueFalseStatementFormattingAndUniqueQuestionIds" classname="com.example.VisualMathExplorerUnitTest" time="0.013"/>
+  <testcase name="testVisualAlgebraZeroCoefficientError" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testVisualAlgebraNegativeConstant" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testTriangleCalculationWithValidSufficientSides" classname="com.example.VisualMathExplorerUnitTest" time="0.0"/>
+  <testcase name="testMath3DEngine_RigidHingeNetUnfoldingAreaInvarianceAndDegenerateInputSafety" classname="com.example.VisualMathExplorerUnitTest" time="0.045"/>
+  <testcase name="testMath3DEngineProjectionNetUnfoldAndVolumeSlice" classname="com.example.VisualMathExplorerUnitTest" time="0.044"/>
+  <testcase name="testVisualMath20_TrigonometryUnitCircle3DCoordinatesSurfaceAndAlgebraTiles" classname="com.example.VisualMathExplorerUnitTest" time="0.012"/>
+  <testcase name="testSimpleInterestFormulaVisualization" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testAdversarialAudit_GlMvpOverlayProjectionSyncAndShaderIntegrity" classname="com.example.VisualMathExplorerUnitTest" time="0.012"/>
+  <testcase name="testVisualMath20_CrossSectionSlicingAndNineStageGuidesForAllTenSolids" classname="com.example.VisualMathExplorerUnitTest" time="0.021"/>
+  <testcase name="testBug42AndBug43_ExamTrendChronologicalOrderAndWindowedTopicMasteryIsolation" classname="com.example.VisualMathExplorerUnitTest" time="0.018"/>
+  <testcase name="testImproperFractionSimplification" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testVisualAlgebraStandardEquation" classname="com.example.VisualMathExplorerUnitTest" time="0.004"/>
+  <testcase name="testAnglesLinearGraphRatioPatternAndTransformations" classname="com.example.VisualMathExplorerUnitTest" time="0.011"/>
+  <testcase name="testMath3DEngine_ExactVolumeFillMathematicsForAllSixSolids" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testBug47_EffectiveAnswersMapActiveSelectionOverridesStalePendingAndEvaluatesTypedAnswers" classname="com.example.VisualMathExplorerUnitTest" time="0.004"/>
+  <testcase name="testPythagorasFormulaVisualization" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testRectangleCalculation" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testTriangleCalculationWithInvalidSides" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testSquareCalculation" classname="com.example.VisualMathExplorerUnitTest" time="0.0"/>
+  <testcase name="testBug50AndBug51_AllTopicsTrueFalseDeclarativeAndPolarityPreserved" classname="com.example.VisualMathExplorerUnitTest" time="0.073"/>
+  <testcase name="testCircleCalculation" classname="com.example.VisualMathExplorerUnitTest" time="0.013"/>
+  <testcase name="testGeometryInvalidInputsHandledSafely" classname="com.example.VisualMathExplorerUnitTest" time="0.0"/>
+  <testcase name="testTriangleCalculationInsufficientInputs" classname="com.example.VisualMathExplorerUnitTest" time="0.0"/>
+  <testcase name="testAdversarialAudit_ExactCrossSectionAnalyticalFormulasAndBoundaryTangents" classname="com.example.VisualMathExplorerUnitTest" time="0.001"/>
+  <testcase name="testBug41AndBug43AndBug44_AnalyticsDeduplicationWindowingAndTopicNormalization" classname="com.example.VisualMathExplorerUnitTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

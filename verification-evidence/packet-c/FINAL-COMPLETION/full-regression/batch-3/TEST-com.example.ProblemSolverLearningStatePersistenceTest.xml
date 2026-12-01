@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ProblemSolverLearningStatePersistenceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:37:08.791Z" hostname="localhost" time="3.926">
+  <properties/>
+  <testcase name="allFourPanelsHintsAndSelfCheckAttempt_persistAcrossLearningQuickBcsLearningRoundTrip" classname="com.example.ProblemSolverLearningStatePersistenceTest" time="1.218"/>
+  <testcase name="globalExpandAllAndCollapseAll_workCorrectlyAndPersistAcrossModeSwitch" classname="com.example.ProblemSolverLearningStatePersistenceTest" time="1.153"/>
+  <testcase name="clearingActiveProblem_resetsRelatedLocalLearningState" classname="com.example.ProblemSolverLearningStatePersistenceTest" time="0.749"/>
+  <testcase name="solvingDifferentProblem_resetsOldExpansionHintsAndSelfCheckState" classname="com.example.ProblemSolverLearningStatePersistenceTest" time="0.8"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

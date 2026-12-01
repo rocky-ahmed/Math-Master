@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsGoalCreditMigration10To11Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:32:23.992Z" hostname="localhost" time="0.415">
+  <properties/>
+  <testcase name="migration10To11_preservesHistoricalExamAttemptsAndBcsGoals_andCreatesValidLedgerSchema" classname="com.example.BcsGoalCreditMigration10To11Test" time="0.248"/>
+  <testcase name="migration10To11_enforcesAttemptIdUniqueness_andSupportsPendingAndCreditedStatuses" classname="com.example.BcsGoalCreditMigration10To11Test" time="0.16"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.StudyTimerCrashSafePersistenceUnitTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:26:24.641Z" hostname="localhost" time="2.884">
+  <properties/>
+  <testcase name="TEST B crash after outbox persist before Room transaction replays and commits once on restart" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.483"/>
+  <testcase name="TEST D crash during date rollover with pending previous-day seconds preserves previousDateKey" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.38"/>
+  <testcase name="TEST H mid-transaction SQLite failure rolls back daily_study_activity and receipt then recovers on retry" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.261"/>
+  <testcase name="TEST F two independent flush operations on same day accumulate cleanly" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.181"/>
+  <testcase name="MIGRATION populated Room v9 to v10 preserves all rows, rolls back on mid-migration failure, and survives restart" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.233"/>
+  <testcase name="TEST A crash before pending event enters outbox promotes unrecorded prefs atomically on restart" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.224"/>
+  <testcase name="TEST C crash after Room commit before journal ack does not double-count on restart" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.199"/>
+  <testcase name="TEST E repeated flush calls for same operationId and simultaneous VM flushes remain idempotent" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.168"/>
+  <testcase name="TEST G process recreation with multiple pending operations replays all in order" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.133"/>
+  <testcase name="TEST I midnight rollover while previous-day event awaits ack preserves previous and new day counts" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.348"/>
+  <testcase name="TEST J previously acknowledged events never replay after restart" classname="com.example.StudyTimerCrashSafePersistenceUnitTest" time="0.242"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

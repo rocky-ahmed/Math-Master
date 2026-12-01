@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.StudyTimerCompactLayoutRegressionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:37:32.480Z" hostname="localhost" time="1.816">
+  <properties/>
+  <testcase name="verifyCompactScreenHeightAndDarkExpandedState" classname="com.example.StudyTimerCompactLayoutRegressionTest" time="0.276"/>
+  <testcase name="verifyCompactTimerLayoutAcrossScreenWidthsFontScalesAndThemes" classname="com.example.StudyTimerCompactLayoutRegressionTest" time="0.527"/>
+  <testcase name="verifySolverPedagogicalModesStepsAndBcsCompanionUiInteractions" classname="com.example.StudyTimerCompactLayoutRegressionTest" time="1.006"/>
+  <system-out><![CDATA[SCREENSHOT_SAVED: build/test-screenshots/study_timer_360dp_1x_light.png (720x184)
+GEOMETRY[width=360.0dp, fontScale=1.0, theme=LIGHT, on=false] -> card=328.0x68.0dp, icon=[28.0..64.0, 28.0..64.0], title=[72.0..217.0, 26.0..46.5] (h=20.5dp), subtitle=[72.0..272.0, 48.5..66.5] (h=18.0dp), gap=2.0dp, switch=[280.0..332.0, 30.0..62.0]
+TITLE_LAYOUT[360.0dp/1.0x]: lines=1, size=290 x 41, multiW=400.0, multiH=41.0, overflowW=true, overflowH=false, ellipsized0=false
+SUB_LAYOUT[360.0dp/1.0x]: lines=1, size=400 x 36, multiW=400.0, multiH=36.0, overflowW=false, overflowH=false, ellipsized0=false
+SCREENSHOT_SAVED: build/test-screenshots/study_timer_360dp_1x_dark.png (720x184)
+GEOMETRY[width=360.0dp, fontScale=1.0, theme=DARK, on=false] -> card=328.0x68.0dp, icon=[28.0..64.0, 28.0..64.0], title=[72.0..217.0, 26.0..46.5] (h=20.5dp), subtitle=[72.0..272.0, 48.5..66.5] (h=18.0dp), gap=2.0dp, switch=[280.0..332.0, 30.0..62.0]
+TITLE_LAYOUT[360.0dp/1.0x]: lines=1, size=290 x 41, multiW=400.0, multiH=41.0, overflowW=true, overflowH=false, ellipsized0=false
+SUB_LAYOUT[360.0dp/1.0x]: lines=1, size=400 x 36, multiW=400.0, multiH=36.0, overflowW=false, overflowH=false, ellipsized0=false
+SCREENSHOT_SAVED: build/test-screenshots/study_timer_320dp_1x_light.png (640x184)
+GEOMETRY[width=320.0dp, fontScale=1.0, theme=LIGHT, on=false] -> card=288.0x68.0dp, icon=[28.0..64.0, 28.0..64.0], title=[72.0..217.0, 26.0..46.5] (h=20.5dp), subtitle=[72.0..232.0, 48.5..66.5] (h=18.0dp), gap=2.0dp, switch=[240.0..292.0, 30.0..62.0]
+TITLE_LAYOUT[320.0dp/1.0x]: lines=1, size=290 x 41, multiW=320.0, multiH=41.0, overflowW=true, overflowH=false, ellipsized0=false
+SUB_LAYOUT[320.0dp/1.0x]: lines=1, size=320 x 36, multiW=320.0, multiH=36.0, overflowW=false, overflowH=false, ellipsized0=false
+SCREENSHOT_SAVED: build/test-screenshots/study_timer_411dp_1x_light.png (822x184)
+GEOMETRY[width=411.0dp, fontScale=1.0, theme=LIGHT, on=false] -> card=379.0x68.0dp, icon=[28.0..64.0, 28.0..64.0], title=[72.0..217.0, 26.0..46.5] (h=20.5dp), subtitle=[72.0..323.0, 48.5..66.5] (h=18.0dp), gap=2.0dp, switch=[331.0..383.0, 30.0..62.0]
+TITLE_LAYOUT[411.0dp/1.0x]: lines=1, size=290 x 41, multiW=502.0, multiH=41.0, overflowW=true, overflowH=false, ellipsized0=false
+SUB_LAYOUT[411.0dp/1.0x]: lines=1, size=502 x 36, multiW=502.0, multiH=36.0, overflowW=false, overflowH=false, ellipsized0=false
+GEOMETRY[width=360.0dp, fontScale=1.15, theme=LIGHT, on=false] -> card=328.0x68.0dp, icon=[28.0..64.0, 28.0..64.0], title=[72.0..236.5, 23.0..47.0] (h=24.0dp), subtitle=[72.0..272.0, 49.0..69.5] (h=20.5dp), gap=2.0dp, switch=[280.0..332.0, 30.0..62.0]
+TITLE_LAYOUT[360.0dp/1.15x]: lines=1, size=329 x 48, multiW=400.0, multiH=48.0, overflowW=true, overflowH=false, ellipsized0=false
+SUB_LAYOUT[360.0dp/1.15x]: lines=1, size=400 x 41, multiW=400.0, multiH=41.0, overflowW=false, overflowH=false, ellipsized0=false
+GEOMETRY[width=360.0dp, fontScale=1.3, theme=LIGHT, on=false] -> card=328.0x72.5dp, icon=[28.0..64.0, 30.5..66.5], title=[72.0..259.0, 22.0..49.5] (h=27.5dp), subtitle=[72.0..272.0, 51.5..74.5] (h=23.0dp), gap=2.0dp, switch=[280.0..332.0, 32.5..64.5]
+TITLE_LAYOUT[360.0dp/1.3x]: lines=1, size=374 x 55, multiW=400.0, multiH=55.0, overflowW=true, overflowH=false, ellipsized0=false
+SUB_LAYOUT[360.0dp/1.3x]: lines=1, size=400 x 46, multiW=400.0, multiH=46.0, overflowW=false, overflowH=false, ellipsized0=false
+SCREENSHOT_SAVED: build/test-screenshots/study_timer_360dp_1_5x_light.png (720x338)
+GEOMETRY[width=360.0dp, fontScale=1.5, theme=LIGHT, on=false] -> card=328.0x145.0dp, icon=[28.0..64.0, 66.5..102.5], title=[72.0..272.0, 22.0..89.5] (h=67.5dp), subtitle=[72.0..272.0, 91.5..147.0] (h=55.5dp), gap=2.0dp, switch=[280.0..332.0, 68.5..100.5]
+TITLE_LAYOUT[360.0dp/1.5x]: lines=2, size=400 x 135, multiW=400.0, multiH=135.0, overflowW=false, overflowH=false, ellipsized0=false
+SUB_LAYOUT[360.0dp/1.5x]: lines=2, size=400 x 111, multiW=400.0, multiH=111.0, overflowW=false, overflowH=false, ellipsized0=false
+SCREENSHOT_SAVED: build/test-screenshots/study_timer_360dp_1x_expanded.png (720x526)
+GEOMETRY[width=360.0dp, fontScale=1.0, theme=LIGHT, on=true] -> card=328.0x239.0dp, icon=[28.0..64.0, 30.0..66.0], title=[72.0..217.0, 28.0..48.5] (h=20.5dp), subtitle=[72.0..272.0, 50.5..68.5] (h=18.0dp), gap=2.0dp, switch=[280.0..332.0, 32.0..64.0]
+TITLE_LAYOUT[360.0dp/1.0x]: lines=1, size=290 x 41, multiW=298.0, multiH=41.0, overflowW=true, overflowH=false, ellipsized0=false
+SUB_LAYOUT[360.0dp/1.0x]: lines=1, size=400 x 36, multiW=400.0, multiH=36.0, overflowW=false, overflowH=false, ellipsized0=false
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

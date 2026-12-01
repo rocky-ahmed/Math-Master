@@ -1761,6 +1761,454 @@ interface MathDao {
         upsertDailyStudyActivity(updated)
     }
 
+    @Transaction
+    suspend fun recordDailyStudyDeltaTransaction(
+        dateKey: String,
+        questionsAttemptedDelta: Int,
+        correctDelta: Int,
+        wrongDelta: Int,
+        studyTimeSecondsDelta: Int,
+        examsCompletedDelta: Int,
+        practiceSessionsCompletedDelta: Int,
+        timestampMs: Long
+    ) {
+        applyDailyStudyDeltaInsideTransaction(
+            dateKey = dateKey,
+            questionsAttemptedDelta = questionsAttemptedDelta,
+            correctDelta = correctDelta,
+            wrongDelta = wrongDelta,
+            studyTimeSecondsDelta = studyTimeSecondsDelta,
+            examsCompletedDelta = examsCompletedDelta,
+            practiceSessionsCompletedDelta = practiceSessionsCompletedDelta,
+            timestampMs = timestampMs
+        )
+    }
+
+    @Transaction
+    suspend fun updateDailyStudyTargetsTransaction(
+        targetQuestions: Int,
+        targetMinutes: Int,
+        dateKey: String,
+        timestampMs: Long
+    ) {
+        val safeQuestions = targetQuestions.coerceIn(5, 200)
+        val safeMinutes = targetMinutes.coerceIn(5, 240)
+        val existing = getDailyStudyActivityByDate(dateKey)
+        val updated = if (existing == null) {
+            DailyStudyActivityEntity(
+                dateKey = dateKey,
+                questionsAttempted = 0,
+                correctCount = 0,
+                wrongCount = 0,
+                studyTimeSeconds = 0,
+                examsCompleted = 0,
+                practiceSessionsCompleted = 0,
+                dailyTargetQuestions = safeQuestions,
+                dailyTargetMinutes = safeMinutes,
+                updatedAt = timestampMs
+            )
+        } else {
+            existing.copy(
+                dailyTargetQuestions = safeQuestions,
+                dailyTargetMinutes = safeMinutes,
+                updatedAt = timestampMs
+            )
+        }
+        upsertDailyStudyActivity(updated)
+    }
+
+    @Transaction
+    suspend fun updateDailyStudyTargetMinutesOnlyTransaction(
+        targetMinutes: Int,
+        dateKey: String,
+        timestampMs: Long
+    ) {
+        val safeMinutes = targetMinutes.coerceIn(5, 240)
+        val existing = getDailyStudyActivityByDate(dateKey)
+        val latestConfigured = existing ?: getLatestDailyStudyActivity()
+        val preservedQuestions = latestConfigured?.dailyTargetQuestions ?: 20
+        updateDailyStudyTargetsTransaction(
+            targetQuestions = preservedQuestions,
+            targetMinutes = safeMinutes,
+            dateKey = dateKey,
+            timestampMs = timestampMs
+        )
+    }
+
+    @Transaction
+    suspend fun upsertBookLessonProgressTransaction(
+        bookId: String,
+        chapterNumber: Int,
+        lessonId: String,
+        isCompleted: Boolean,
+        miniCheckPassed: Boolean,
+        timeSpentDeltaSeconds: Int,
+        nowMs: Long
+    ): BookLessonProgressEntity {
+        val lessonKey = "$bookId:$chapterNumber:$lessonId"
+        val existing = getBookLessonProgressByKey(lessonKey)
+        val safeDelta = max(0, timeSpentDeltaSeconds)
+        val updated = if (existing == null) {
+            BookLessonProgressEntity(
+                lessonKey = lessonKey,
+                bookId = bookId,
+                chapterNumber = chapterNumber,
+                lessonId = lessonId,
+                isCompleted = isCompleted,
+                miniCheckPassed = miniCheckPassed,
+                timeSpentSeconds = safeDelta,
+                lastVisitedAt = nowMs
+            )
+        } else {
+            existing.copy(
+                isCompleted = isCompleted || existing.isCompleted,
+                miniCheckPassed = miniCheckPassed || existing.miniCheckPassed,
+                timeSpentSeconds = existing.timeSpentSeconds + safeDelta,
+                lastVisitedAt = nowMs
+            )
+        }
+        upsertBookLessonProgress(updated)
+        upsertProgress(
+            ProgressEntity(
+                itemId = "book_lesson_$lessonKey",
+                isLearned = updated.isCompleted,
+                updatedAt = nowMs
+            )
+        )
+        return updated
+    }
+
+    @Transaction
+    suspend fun toggleBookLessonCompletedTransaction(
+        bookId: String,
+        chapterNumber: Int,
+        lessonId: String,
+        nowMs: Long
+    ): Boolean {
+        val lessonKey = "$bookId:$chapterNumber:$lessonId"
+        val existing = getBookLessonProgressByKey(lessonKey)
+        val nextCompleted = !(existing?.isCompleted ?: false)
+        val updated = BookLessonProgressEntity(
+            lessonKey = lessonKey,
+            bookId = bookId,
+            chapterNumber = chapterNumber,
+            lessonId = lessonId,
+            isCompleted = nextCompleted,
+            miniCheckPassed = existing?.miniCheckPassed ?: false,
+            timeSpentSeconds = (existing?.timeSpentSeconds ?: 0) + 10,
+            lastVisitedAt = nowMs
+        )
+        upsertBookLessonProgress(updated)
+        upsertProgress(
+            ProgressEntity(
+                itemId = "book_lesson_$lessonKey",
+                isLearned = nextCompleted,
+                updatedAt = nowMs
+            )
+        )
+        return nextCompleted
+    }
+
+    @Transaction
+    suspend fun updateBookReadingStateTransaction(
+        bookId: String,
+        chapterNumber: Int?,
+        lessonId: String?,
+        practiceMode: String?,
+        printedPage: Int?,
+        pdfPage: Int?,
+        incrementPagesRead: Boolean,
+        preferredViewMode: String?,
+        lastZoomScale: Float?,
+        activeEditionId: String?,
+        nowMs: Long
+    ) {
+        val existing = getBookReadingStateByBookId(bookId)
+        val resolvedPrinted = printedPage ?: existing?.lastPrintedPage ?: 1
+        val resolvedPdf = pdfPage ?: existing?.lastPdfPage ?: (resolvedPrinted + 5)
+        val updated = if (existing == null) {
+            BookReadingStateEntity(
+                bookId = bookId,
+                lastChapterNumber = chapterNumber ?: 1,
+                lastLessonId = lessonId ?: "1.1",
+                lastPracticeMode = practiceMode ?: "BASIC",
+                lastPrintedPage = resolvedPrinted,
+                lastPdfPage = resolvedPdf,
+                totalPagesRead = if (incrementPagesRead) 1 else 0,
+                bookmarkedPagesCsv = "",
+                updatedAt = nowMs,
+                preferredViewMode = preferredViewMode ?: "STRUCTURED",
+                lastZoomScale = (lastZoomScale ?: 1.0f).coerceIn(1.0f, 3.0f),
+                activeEditionId = activeEditionId ?: "NCTB_2026_STANDARD"
+            )
+        } else {
+            val shouldIncrementPageRead = incrementPagesRead && existing.lastPrintedPage != resolvedPrinted
+            existing.copy(
+                lastChapterNumber = chapterNumber ?: existing.lastChapterNumber,
+                lastLessonId = lessonId ?: existing.lastLessonId,
+                lastPracticeMode = practiceMode ?: existing.lastPracticeMode,
+                lastPrintedPage = resolvedPrinted,
+                lastPdfPage = resolvedPdf,
+                totalPagesRead = existing.totalPagesRead + (if (shouldIncrementPageRead) 1 else 0),
+                updatedAt = nowMs,
+                preferredViewMode = preferredViewMode ?: existing.preferredViewMode,
+                lastZoomScale = (lastZoomScale ?: existing.lastZoomScale).coerceIn(1.0f, 3.0f),
+                activeEditionId = activeEditionId ?: existing.activeEditionId
+            )
+        }
+        upsertBookReadingState(updated)
+    }
+
+    @Transaction
+    suspend fun toggleBookPageBookmarkTransaction(
+        bookId: String,
+        printedPage: Int,
+        bookTitleBn: String,
+        chapterTitleBn: String,
+        nowMs: Long
+    ) {
+        val existing = getBookReadingStateByBookId(bookId)
+        val currentPages = existing?.bookmarkedPagesCsv
+            ?.split(",")
+            ?.mapNotNull { it.trim().toIntOrNull() }
+            ?.toMutableSet() ?: mutableSetOf()
+        val wasBookmarked = currentPages.contains(printedPage)
+        if (wasBookmarked) {
+            currentPages.remove(printedPage)
+        } else {
+            currentPages.add(printedPage)
+        }
+        val csv = currentPages.sorted().joinToString(",")
+        val nextState = (existing ?: BookReadingStateEntity(
+            bookId = bookId,
+            lastChapterNumber = 1,
+            lastLessonId = "1.1",
+            lastPracticeMode = "BASIC",
+            lastPrintedPage = printedPage,
+            lastPdfPage = printedPage + 5,
+            totalPagesRead = 1
+        )).copy(
+            bookmarkedPagesCsv = csv,
+            updatedAt = nowMs
+        )
+        upsertBookReadingState(nextState)
+
+        val bookmarkId = "book_page_${bookId}_$printedPage"
+        if (wasBookmarked) {
+            deleteBookmarkById(bookmarkId)
+        } else {
+            insertBookmark(
+                BookmarkEntity(
+                    id = bookmarkId,
+                    category = "BOOK_PAGE",
+                    titleBn = "$bookTitleBn • পৃষ্ঠা $printedPage",
+                    subtitleBn = chapterTitleBn,
+                    detailBn = "মূল পাঠ্যবইয়ের পৃষ্ঠা $printedPage (PDF পৃষ্ঠা ${printedPage + 5})",
+                    timestamp = nowMs
+                )
+            )
+        }
+    }
+
+    @Transaction
+    suspend fun saveBcsUserProfileTransaction(profile: BcsUserProfileEntity) {
+        upsertBcsUserProfile(profile)
+        val scopedProfileId = "profile_${profile.selectedExamProfileId}"
+        if (profile.profileId != scopedProfileId) {
+            upsertBcsUserProfile(profile.copy(profileId = scopedProfileId))
+        }
+    }
+
+    @Transaction
+    suspend fun switchBcsActiveProfileTransaction(examProfileId: String, nowMs: Long) {
+        val savedScoped = getBcsUserProfile("profile_$examProfileId")
+        val currentProfile = getBcsUserProfile("active_profile")
+        val nextActive = if (savedScoped != null) {
+            savedScoped.copy(
+                profileId = "active_profile",
+                selectedExamProfileId = examProfileId,
+                updatedAt = nowMs
+            )
+        } else {
+            (currentProfile ?: BcsUserProfileEntity()).copy(
+                profileId = "active_profile",
+                selectedExamProfileId = examProfileId,
+                updatedAt = nowMs
+            )
+        }
+        saveBcsUserProfileTransaction(nextActive)
+    }
+
+    @Transaction
+    suspend fun recordUnifiedMistakeTransaction(
+        mistakeKey: String,
+        sourceModule: String,
+        subjectId: String,
+        curriculumTrack: String = "NCTB",
+        questionPromptBn: String,
+        userAnswerBn: String,
+        correctAnswerBn: String,
+        diagnosticExplanationBn: String,
+        errorType: String = "CONCEPTUAL",
+        nowMs: Long = System.currentTimeMillis()
+    ) {
+        upsertUnifiedMistakeInsideTransaction(
+            mistakeKey = mistakeKey,
+            sourceModule = sourceModule,
+            subjectId = subjectId,
+            curriculumTrack = curriculumTrack,
+            questionPromptBn = questionPromptBn,
+            userAnswerBn = userAnswerBn,
+            correctAnswerBn = correctAnswerBn,
+            diagnosticExplanationBn = diagnosticExplanationBn,
+            errorType = errorType,
+            nowMs = nowMs
+        )
+    }
+
+    @Transaction
+    suspend fun deleteUnifiedMistakeTransaction(mistakeKey: String) {
+        deleteUnifiedMistakeByKey(mistakeKey)
+    }
+
+    @Transaction
+    suspend fun recordFormulaMasteryTransaction(
+        formulaId: String,
+        subjectId: String,
+        masteryLevel: String,
+        nowMs: Long
+    ): FormulaMasteryEntity {
+        val existing = getFormulaMasteryById(formulaId)
+        val updated = if (existing == null) {
+            FormulaMasteryEntity(
+                formulaId = formulaId,
+                subjectId = subjectId,
+                masteryLevel = masteryLevel,
+                practiceCount = 1,
+                lastPracticedAtMillis = nowMs
+            )
+        } else {
+            existing.copy(
+                masteryLevel = masteryLevel,
+                practiceCount = existing.practiceCount + 1,
+                lastPracticedAtMillis = nowMs
+            )
+        }
+        upsertFormulaMastery(updated)
+        upsertProgress(
+            ProgressEntity(
+                itemId = "formula_lib_$formulaId",
+                isLearned = masteryLevel == "MASTERED",
+                updatedAt = nowMs
+            )
+        )
+        return updated
+    }
+
+    @Transaction
+    suspend fun toggleLearnedAuthoritativeTransaction(
+        itemId: String,
+        nowMs: Long
+    ): Boolean {
+        val currentlyLearned = getProgressByItemId(itemId)?.isLearned == true
+        val nextLearned = !currentlyLearned
+        upsertProgress(ProgressEntity(itemId = itemId, isLearned = nextLearned, updatedAt = nowMs))
+        return nextLearned
+    }
+
+    @Transaction
+    suspend fun upsertTopicMasteryDeltaTransaction(
+        module: String,
+        topicId: String,
+        topicTitleBn: String,
+        difficulty: String,
+        attemptedDelta: Int,
+        correctDelta: Int,
+        wrongDelta: Int,
+        bestStreak: Int,
+        durationSeconds: Int,
+        now: Long
+    ) {
+        val key = "${module}_${topicId}_${difficulty}"
+        val existing = getTopicAnalyticsByKey(key)
+        val updated = if (existing == null) {
+            TopicAnalyticsEntity(
+                analyticsKey = key,
+                module = module,
+                topicId = topicId,
+                topicTitleBn = topicTitleBn,
+                difficulty = difficulty,
+                totalAttempted = max(0, attemptedDelta),
+                totalCorrect = max(0, correctDelta),
+                totalWrong = max(0, wrongDelta),
+                bestStreak = max(0, bestStreak),
+                totalTimeSeconds = max(0, durationSeconds),
+                lastPracticedAt = now
+            )
+        } else {
+            existing.copy(
+                totalAttempted = existing.totalAttempted + max(0, attemptedDelta),
+                totalCorrect = existing.totalCorrect + max(0, correctDelta),
+                totalWrong = existing.totalWrong + max(0, wrongDelta),
+                bestStreak = max(existing.bestStreak, bestStreak),
+                totalTimeSeconds = existing.totalTimeSeconds + max(0, durationSeconds),
+                lastPracticedAt = now
+            )
+        }
+        upsertTopicAnalytics(updated)
+    }
+
+    @Transaction
+    suspend fun scheduleSpacedRevisionItemTransaction(
+        itemId: String,
+        itemType: String,
+        bookId: String,
+        chapterNumber: Int,
+        titleBn: String,
+        subtitleBn: String,
+        resetToFirstStage: Boolean,
+        nowMs: Long
+    ) {
+        val existing = getBookSpacedRevisionById(itemId)
+        val stage = if (resetToFirstStage || existing == null) 0 else existing.intervalStage
+        val nextEpoch = MathRepository.nextSpacedReviewEpochMs(stage, nowMs)
+        upsertBookSpacedRevision(
+            BookSpacedRevisionEntity(
+                itemId = itemId,
+                itemType = itemType,
+                bookId = bookId,
+                chapterNumber = chapterNumber,
+                titleBn = titleBn,
+                subtitleBn = subtitleBn,
+                intervalStage = stage,
+                nextReviewEpochMs = nextEpoch,
+                lastReviewedAt = nowMs
+            )
+        )
+    }
+
+    @Transaction
+    suspend fun advanceSpacedRevisionItemTransaction(
+        itemId: String,
+        answeredCorrectly: Boolean,
+        nowMs: Long
+    ) {
+        val existing = getBookSpacedRevisionById(itemId) ?: return
+        val nextStage = if (answeredCorrectly) {
+            (existing.intervalStage + 1).coerceAtMost(4)
+        } else {
+            0
+        }
+        val nextEpoch = MathRepository.nextSpacedReviewEpochMs(nextStage, nowMs)
+        upsertBookSpacedRevision(
+            existing.copy(
+                intervalStage = nextStage,
+                nextReviewEpochMs = nextEpoch,
+                lastReviewedAt = nowMs
+            )
+        )
+    }
+
     private suspend fun upsertUnifiedMistakeInsideTransaction(
         mistakeKey: String,
         sourceModule: String,
@@ -1770,6 +2218,7 @@ interface MathDao {
         userAnswerBn: String,
         correctAnswerBn: String,
         diagnosticExplanationBn: String,
+        errorType: String = "CONCEPTUAL",
         nowMs: Long
     ) {
         val existing = getUnifiedMistakeByKey(mistakeKey)
@@ -1784,6 +2233,7 @@ interface MathDao {
                 userAnswerBn = userAnswerBn,
                 correctAnswerBn = correctAnswerBn,
                 diagnosticExplanationBn = diagnosticExplanationBn,
+                errorType = errorType,
                 nowMs = nowMs
             )
         )
@@ -1805,6 +2255,7 @@ interface MathDao {
         userAnswerBn: String,
         correctAnswerBn: String,
         diagnosticExplanationBn: String,
+        errorType: String = "CONCEPTUAL",
         nowMs: Long
     ): UnifiedMistakeEntity {
         return if (existing == null) {
@@ -1817,7 +2268,7 @@ interface MathDao {
                 userAnswerBn = userAnswerBn,
                 correctAnswerBn = correctAnswerBn,
                 diagnosticExplanationBn = diagnosticExplanationBn,
-                errorType = "CONCEPTUAL",
+                errorType = errorType,
                 failureCount = 1,
                 reviewIntervalDays = 1,
                 nextReviewAtMillis = MathRepository.nextSpacedReviewEpochMs(0, nowMs),

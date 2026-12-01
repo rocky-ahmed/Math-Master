@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:26:56.288Z" hostname="localhost" time="15.163">
+  <properties/>
+  <testcase name="test6_attemptSelectionRace_delayedLookupForANeverOverwritesSelectedAttemptB" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="13.049"/>
+  <testcase name="test5_nonBcsCompletedAttempt_remainsNotStartedWithoutBcsLedgerLookup" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.127"/>
+  <testcase name="test9_ordinaryRoomLookupFailure_noFabricatedCreditAndFutureReconciliationSucceeds" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.182"/>
+  <testcase name="test3_exactLegacyReceiptFallback_marksCreditedWithZeroGoalMutationAndNoNewWrites" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.146"/>
+  <testcase name="test7_startupRecoveryInFlight_preservesInProgressWithoutDuplicateCreditJob" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.178"/>
+  <testcase name="test8_existingKnownInSessionState_retainsSynchronousProjectionWithoutRedundantDbQuery" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.104"/>
+  <testcase name="test4_noRoomRowAndNoLegacyReceipt_resolvesUnknownWithZeroMutation" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.093"/>
+  <testcase name="test2_roomPendingOnColdStart_restoresPersistedDeltaAsRetryableFailureAndAllowsSafeRetry" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.149"/>
+  <testcase name="test10_cancellationException_propagatesAndNeverConvertsToCredited" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.154"/>
+  <testcase name="test1_roomCreditedOnColdStart_reconcilesOffMainThreadWithZeroGoalMutation" classname="com.example.BcsGoalCreditCompletedAttemptReconciliationTest" time="0.126"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.RoomV11EndToEndMigrationIntegrityTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:26:23.663Z" hostname="localhost" time="0.95">
+  <properties/>
+  <testcase name="testA_populatedV1Database_migratesEndToEndThroughRoomToV11_andPreservesAllLegacyRecords" classname="com.example.RoomV11EndToEndMigrationIntegrityTest" time="0.292"/>
+  <testcase name="testC_populatedV8Database_migratesThroughRoomToV11_createsV10V11LedgersAndPreservesTransactionalPersistence" classname="com.example.RoomV11EndToEndMigrationIntegrityTest" time="0.317"/>
+  <testcase name="testB_populatedV7Database_migratesThroughRoomToV11_backfillsDefaultsAndPreservesProfileCompatibility" classname="com.example.RoomV11EndToEndMigrationIntegrityTest" time="0.327"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

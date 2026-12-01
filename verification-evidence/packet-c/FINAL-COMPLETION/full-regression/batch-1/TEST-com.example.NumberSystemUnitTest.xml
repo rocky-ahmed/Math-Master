@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.NumberSystemUnitTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:26:00.055Z" hostname="localhost" time="0.026">
+  <properties/>
+  <testcase name="testGcdAndLcmCalculations" classname="com.example.NumberSystemUnitTest" time="0.0"/>
+  <testcase name="testGcdLcmWithBoundaryValues" classname="com.example.NumberSystemUnitTest" time="0.001"/>
+  <testcase name="testDivisibilityBy7And12AndCoprimeDivision" classname="com.example.NumberSystemUnitTest" time="0.006"/>
+  <testcase name="testPrimeAndCompositeReuse" classname="com.example.NumberSystemUnitTest" time="0.001"/>
+  <testcase name="testDivisibilityBy10" classname="com.example.NumberSystemUnitTest" time="0.001"/>
+  <testcase name="testDivisibilityBy11" classname="com.example.NumberSystemUnitTest" time="0.001"/>
+  <testcase name="testPrimeFactorsBoundary" classname="com.example.NumberSystemUnitTest" time="0.0"/>
+  <testcase name="testCuratedPracticeQuestions" classname="com.example.NumberSystemUnitTest" time="0.005"/>
+  <testcase name="testDivisibilityAndCoprimeExtremeBoundaries" classname="com.example.NumberSystemUnitTest" time="0.006"/>
+  <testcase name="testDivisibilityBy2" classname="com.example.NumberSystemUnitTest" time="0.0"/>
+  <testcase name="testDivisibilityBy3" classname="com.example.NumberSystemUnitTest" time="0.001"/>
+  <testcase name="testDivisibilityBy4" classname="com.example.NumberSystemUnitTest" time="0.0"/>
+  <testcase name="testDivisibilityBy5" classname="com.example.NumberSystemUnitTest" time="0.001"/>
+  <testcase name="testDivisibilityBy6" classname="com.example.NumberSystemUnitTest" time="0.0"/>
+  <testcase name="testDivisibilityBy8" classname="com.example.NumberSystemUnitTest" time="0.001"/>
+  <testcase name="testDivisibilityBy9" classname="com.example.NumberSystemUnitTest" time="0.0"/>
+  <testcase name="testFactorsComputation" classname="com.example.NumberSystemUnitTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

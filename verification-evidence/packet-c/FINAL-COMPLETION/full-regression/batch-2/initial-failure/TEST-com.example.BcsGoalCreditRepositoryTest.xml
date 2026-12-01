@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsGoalCreditRepositoryTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:27:14.084Z" hostname="localhost" time="0.723">
+  <properties/>
+  <testcase name="test8_postFaultVerification_detectsCommittedCredited_andNeverAppliesSecondCredit" classname="com.example.BcsGoalCreditRepositoryTest" time="0.096"/>
+  <testcase name="test6_missingOrInvalidLedgerRecord_returnsExplicitNonSuccessWithoutGoalMutation" classname="com.example.BcsGoalCreditRepositoryTest" time="0.06"/>
+  <testcase name="test3_applyBcsCompletionGoalCreditFromLedger_delegatesOnlyAttemptIdAndCreditedAtMs" classname="com.example.BcsGoalCreditRepositoryTest" time="0.062"/>
+  <testcase name="test4_validPendingRecord_returnsApplied_andUsesPersistedLedgerValues" classname="com.example.BcsGoalCreditRepositoryTest" time="0.065"/>
+  <testcase name="test5_repeatedCredit_returnsAlreadyCredited_withoutDuplicateGoalIncrement" classname="com.example.BcsGoalCreditRepositoryTest" time="0.06"/>
+  <testcase name="test9_queryHelpers_returnExactPersistedRecordsAndTrackTransitions" classname="com.example.BcsGoalCreditRepositoryTest" time="0.108"/>
+  <testcase name="test7_compatibilityApi_callerSuppliedValuesCannotOverridePersistedLedgerOrAuthorizeCredit" classname="com.example.BcsGoalCreditRepositoryTest" time="0.07"/>
+  <testcase name="test2_finalizeExamAttempt_omittingPendingLedgerPreservesExistingCallers" classname="com.example.BcsGoalCreditRepositoryTest" time="0.069"/>
+  <testcase name="test10_cancellationException_isNeverSwallowedOrConvertedToSuccess" classname="com.example.BcsGoalCreditRepositoryTest" time="0.07"/>
+  <testcase name="test1_finalizeExamAttempt_forwardsPendingLedgerRecordAtomicallyWithoutTransformation" classname="com.example.BcsGoalCreditRepositoryTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

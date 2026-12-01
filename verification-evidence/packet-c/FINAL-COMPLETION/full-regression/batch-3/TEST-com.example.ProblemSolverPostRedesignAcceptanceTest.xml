@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ProblemSolverPostRedesignAcceptanceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:37:28.715Z" hostname="localhost" time="3.745">
+  <properties/>
+  <testcase name="section2And3_exhaustiveTopicCategoryMappingAndResetCompatibility" classname="com.example.ProblemSolverPostRedesignAcceptanceTest" time="1.132"/>
+  <testcase name="section4And5_stepControlsBcsBadgeAbsenceSyllabusNavigationAndSimultaneousScoping" classname="com.example.ProblemSolverPostRedesignAcceptanceTest" time="0.727"/>
+  <testcase name="section1b_restoringHistoryItemFromDifferentTopicPreservesSavedSolution" classname="com.example.ProblemSolverPostRedesignAcceptanceTest" time="0.888"/>
+  <testcase name="section1_modeSwitchingPreservesStateExpansionAndCreatesNoDuplicateHistory" classname="com.example.ProblemSolverPostRedesignAcceptanceTest" time="0.984"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

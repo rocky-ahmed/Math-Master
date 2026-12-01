@@ -1,0 +1,9 @@
+batch-3: classes=8 tests=38 passed=38 failures=0 errors=0 skipped=0
+TEST-com.example.Phase1ProblemSolverUiIntegrationTest.xml: tests=4 passed=4 failures=0 errors=0 skipped=0 time=21.325s (cmp=OK)
+TEST-com.example.Phase1SolverPersistenceVisibilityTest.xml: tests=10 passed=10 failures=0 errors=0 skipped=0 time=4.502s (cmp=OK)
+TEST-com.example.Phase3ConcurrencyAndSolverCancellationTest.xml: tests=4 passed=4 failures=0 errors=0 skipped=0 time=1.322s (cmp=OK)
+TEST-com.example.PrincipalAuditBug87To92RegressionTest.xml: tests=6 passed=6 failures=0 errors=0 skipped=0 time=1.088s (cmp=OK)
+TEST-com.example.ProblemSolverLearningStatePersistenceTest.xml: tests=4 passed=4 failures=0 errors=0 skipped=0 time=3.926s (cmp=OK)
+TEST-com.example.ProblemSolverModernUiRedesignTest.xml: tests=3 passed=3 failures=0 errors=0 skipped=0 time=15.958s (cmp=OK)
+TEST-com.example.ProblemSolverPostRedesignAcceptanceTest.xml: tests=4 passed=4 failures=0 errors=0 skipped=0 time=3.745s (cmp=OK)
+TEST-com.example.StudyTimerCompactLayoutRegressionTest.xml: tests=3 passed=3 failures=0 errors=0 skipped=0 time=1.816s (cmp=OK)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.RoomTransactionAtomicityAndRollbackTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-30T17:49:48.434Z" hostname="localhost" time="10.724">
+  <properties/>
+  <testcase name="applyStudyTimerFlushIdempotently_concurrentSameOperationIdAtDaoAndRepo_neverDoubleCounts" classname="com.example.RoomTransactionAtomicityAndRollbackTest" time="9.105"/>
+  <testcase name="bookMistakeResolveAndDelete_midTransactionTriggerAbortOnUnifiedNotebook_rollsBackAllThreeTables" classname="com.example.RoomTransactionAtomicityAndRollbackTest" time="0.199"/>
+  <testcase name="rollbackAndCleanCommit_persistsConsistentlyAcrossDatabaseCloseAndReopen" classname="com.example.RoomTransactionAtomicityAndRollbackTest" time="0.323"/>
+  <testcase name="deleteExamAttemptSafely_midTransactionFailure_rollsBackAttemptLedgerScoreHistoryAndDailyStudy_thenSucceedsOnRetry" classname="com.example.RoomTransactionAtomicityAndRollbackTest" time="0.298"/>
+  <testcase name="bcsAndUnifiedMistakeResolveUnresolveAndDelete_midTransactionTriggerAbort_rollsBackBothTables" classname="com.example.RoomTransactionAtomicityAndRollbackTest" time="0.185"/>
+  <testcase name="applyStudyTimerFlushIdempotently_sqliteTriggerAbortOnReceiptInsert_rollsBackDailyStudy_thenCommitsOnceOnRetry" classname="com.example.RoomTransactionAtomicityAndRollbackTest" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

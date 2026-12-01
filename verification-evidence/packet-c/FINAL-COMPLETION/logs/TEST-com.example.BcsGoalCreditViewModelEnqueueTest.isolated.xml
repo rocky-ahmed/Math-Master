@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsGoalCreditViewModelEnqueueTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:23:54.364Z" hostname="localhost" time="13.383">
+  <properties/>
+  <testcase name="test9_missingOrInvalidLedger_failsClosedWithNoGoalMutation_andCancellationPropagates" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="10.634"/>
+  <testcase name="test3_midnightBoundary_capturesDay1TargetDateKeyAndCreditsDay1OnDay2" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.395"/>
+  <testcase name="test1_wp41EligibleAttempt_enqueuesPendingLedgerRecordAtomicallyDuringFinalization" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.494"/>
+  <testcase name="test7_alreadyCredited_updatesUiStateWithoutSecondGoalIncrementAndPreservesCreditedAtMs" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.173"/>
+  <testcase name="test5_creditDelegation_usesLedgerApiOnly_andIgnoresForgedInMemoryDelta" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.123"/>
+  <testcase name="test10_bcsGc01Isolation_backgroundAttemptCompletionDoesNotOverwriteSelectedAttemptUi" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.151"/>
+  <testcase name="test2_exactPendingPayload_persistsAllRequiredFieldsVerbatim" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.211"/>
+  <testcase name="test6_appliedResult_marksSelectedAttemptCreditedWithoutSharedPreferencesReceipt" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.161"/>
+  <testcase name="test4_nonWp41Attempt_doesNotCreatePendingLedgerRecordOrMutateGoals" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.153"/>
+  <testcase name="test8_pendingFailure_restoresRetryableStateFromPersistedRow_andRetriesCleanlyOnce" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.145"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

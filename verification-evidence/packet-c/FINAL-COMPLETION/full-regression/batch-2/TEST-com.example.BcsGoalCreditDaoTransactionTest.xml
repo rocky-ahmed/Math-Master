@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsGoalCreditDaoTransactionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:32:22.091Z" hostname="localhost" time="1.066">
+  <properties/>
+  <testcase name="test4_duplicateCredit_returnsAlreadyCredited_andNeverIncrementsGoalTwice" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.145"/>
+  <testcase name="test2_noPendingRecord_doesNotInsertLedgerOrModifyAnyGoal" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.106"/>
+  <testcase name="test6_safeDeletion_removesPendingLedgerRow_andPreservesCreditedLedgerRow" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.135"/>
+  <testcase name="test9_invalidStatusOrCorruptPendingFields_failsClosedWithoutGoalIncrement" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.097"/>
+  <testcase name="test3_successfulCredit_transitionsPendingToCredited_andIncrementsPersistedGoalValues" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.102"/>
+  <testcase name="test8_concurrentDuplicateRequests_applyStrictlyOnce" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.115"/>
+  <testcase name="test5_profileAndDateIsolation_updatesOnlyMatchingGoalRow" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.097"/>
+  <testcase name="test7_transactionRollback_goalMutationFailureLeavesLedgerPendingAndGoalUnchanged" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.126"/>
+  <testcase name="test1_atomicPendingInsertion_persistsWithFinalizedAttempt_rejectsInconsistentAndDuplicate_andRollsBackOnFailure" classname="com.example.BcsGoalCreditDaoTransactionTest" time="0.133"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.Phase1ValidationAndIntegrityUnitTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:26:00.089Z" hostname="localhost" time="0.116">
+  <properties/>
+  <testcase name="a01_sharedMathEngine_numericOneAndZeroRejectBooleanWordsAndAcceptNumericForms" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.018"/>
+  <testcase name="a02_problemSolverStepValidation_supportsFractionsDecimalsNegativesEquationsAndRejectsMalformedOrEmpty" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.009"/>
+  <testcase name="a03_bookQuestionEngine_exactDecimalAndFractionEquivalenceRejectsNearIncorrectValues" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.006"/>
+  <testcase name="a01_sharedMathEngine_booleanQuestionsAcceptValidAliasesAndRejectNumericOneZero" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.013"/>
+  <testcase name="hcfLcmStrictListParserAndOverflow_rejectsZeroNegativeDecimalsAndLongOverflow" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.002"/>
+  <testcase name="parseBnToDoubleAndLong_rejectNonFiniteAndMalformedValues" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.0"/>
+  <testcase name="speedDistanceTime_zeroDistanceSupportedAndDomainStrictlyEnforced" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.013"/>
+  <testcase name="simpleAndCompoundInterestPolicies_consistentAcrossUiAndEngine" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.002"/>
+  <testcase name="a02_problemSolverStepValidation_rejectsPartialSubstringsAndAcceptsExactOrEquivalent125" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.004"/>
+  <testcase name="profitLossDomainPolicies_spZeroAllowedSpNegativeRejected" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.001"/>
+  <testcase name="allSixteenTopics_tableDrivenValidationMatchesEngineSuccessParity" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.034"/>
+  <testcase name="a03_bookQuestionEngine_negativesZeroSmallLargeExplicitRoundingAndInvalidInputs" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.01"/>
+  <testcase name="ratioDomainPolicies_enforcedConsistently" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.0"/>
+  <testcase name="averageStrictListParser_enforcesCommaOrSpaceSeparatorsAndDotDecimals" classname="com.example.Phase1ValidationAndIntegrityUnitTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

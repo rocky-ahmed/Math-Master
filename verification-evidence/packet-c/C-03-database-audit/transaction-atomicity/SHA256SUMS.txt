@@ -1,0 +1,3 @@
+3d685d7f95f3bf7921e3426a191777f754db8d24f1263e98572bb3f70bf14992  C-03-02-transaction-atomicity-summary.md
+892e688270c9b64d0b6c60784b28868b09e4395685d98b8f017539fdb83b2654  TEST-com.example.RoomTransactionAtomicityAndRollbackTest.xml
+bf1ee649deefee2be67907b0b74990632f74309d5266cc3918b9bb2960192b43  gradle-console.log

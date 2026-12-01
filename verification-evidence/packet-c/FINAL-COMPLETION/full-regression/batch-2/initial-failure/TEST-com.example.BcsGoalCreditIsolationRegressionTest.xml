@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsGoalCreditIsolationRegressionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:27:12.391Z" hostname="localhost" time="0.756">
+  <properties/>
+  <testcase name="testB_attemptBRetryableFailure_attemptACommits_preservesAttemptBRetryAndPayload" classname="com.example.BcsGoalCreditIsolationRegressionTest" time="0.176"/>
+  <testcase name="testE_switchBetweenHistoricalAttemptAAndAttemptB_uiAlwaysShowsSelectedAttemptState" classname="com.example.BcsGoalCreditIsolationRegressionTest" time="0.166"/>
+  <testcase name="testA_attemptAProcessing_attemptBSelected_attemptACompletesWithoutClobberingB" classname="com.example.BcsGoalCreditIsolationRegressionTest" time="0.091"/>
+  <testcase name="testD_sameAttemptConcurrentRequests_onlyOneOperationAccepted" classname="com.example.BcsGoalCreditIsolationRegressionTest" time="0.161"/>
+  <testcase name="testC_attemptBRetryableFailure_attemptAAmbiguousOutcome_preservesAttemptBRetryAndPayload" classname="com.example.BcsGoalCreditIsolationRegressionTest" time="0.154"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

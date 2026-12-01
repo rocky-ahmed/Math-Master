@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.MathProblemSolverUnitTest" tests="55" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:25:59.577Z" hostname="localhost" time="0.471">
+  <properties/>
+  <testcase name="testSolverAtomicArithmeticEngineExactAndIrrationalSqrt" classname="com.example.MathProblemSolverUnitTest" time="0.099"/>
+  <testcase name="testArithmeticParenthesesError" classname="com.example.MathProblemSolverUnitTest" time="0.026"/>
+  <testcase name="testFractionReductionByGcd" classname="com.example.MathProblemSolverUnitTest" time="0.02"/>
+  <testcase name="testDecimalEvaluationUnderDifferentLocales" classname="com.example.MathProblemSolverUnitTest" time="0.022"/>
+  <testcase name="testQuadraticNegativeAComplexRootNormalizationAndAll24Inequalities" classname="com.example.MathProblemSolverUnitTest" time="0.02"/>
+  <testcase name="testGcdLcmBoundariesAndOverflow" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testArithmeticDivisionByZero" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testFractionMultiplicationAndDivision" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testInvalidArithmeticExpressionsReturnControlledError" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testFractionZeroDenominator" classname="com.example.MathProblemSolverUnitTest" time="0.011"/>
+  <testcase name="testFractionOverflowReturnsControlledError" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testProfitAndLossCalculations" classname="com.example.MathProblemSolverUnitTest" time="0.008"/>
+  <testcase name="testFloorSqrtArbitraryPrecisionBeyondDoubleAndLong" classname="com.example.MathProblemSolverUnitTest" time="0.0"/>
+  <testcase name="testSpeedDistanceTimeDurationFormatting" classname="com.example.MathProblemSolverUnitTest" time="0.004"/>
+  <testcase name="testTimeAndWork" classname="com.example.MathProblemSolverUnitTest" time="0.012"/>
+  <testcase name="testBigIntegerFractionSimplificationAndFractionalQuadraticClassification" classname="com.example.MathProblemSolverUnitTest" time="0.008"/>
+  <testcase name="testBodmasOfOperatorAndFractionLiterals" classname="com.example.MathProblemSolverUnitTest" time="0.004"/>
+  <testcase name="testSquareCubeBoundaryAndOverflow" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testSimpleInterestAllCases" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testSquareCubeRoots" classname="com.example.MathProblemSolverUnitTest" time="0.004"/>
+  <testcase name="testSimultaneousLinear3x3RankClassification" classname="com.example.MathProblemSolverUnitTest" time="0.008"/>
+  <testcase name="testFinalReleaseGateVerification" classname="com.example.MathProblemSolverUnitTest" time="0.029"/>
+  <testcase name="testLinearEquations" classname="com.example.MathProblemSolverUnitTest" time="0.005"/>
+  <testcase name="testSpeedDistanceTime" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testLevel2ExponentRootAndUnaryPrecedenceContract" classname="com.example.MathProblemSolverUnitTest" time="0.006"/>
+  <testcase name="testAtomicBodmasScreenshotRegressionAndTypography" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testDivisibilityRules" classname="com.example.MathProblemSolverUnitTest" time="0.016"/>
+  <testcase name="testFractionNegativeDenominatorNormalizationAndSigns" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testAverageCalculation" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testEuclideanDivisionNegativeOperandsAndBoundaryOverflow" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testFractionDivisionByZeroNumeratorDivisor" classname="com.example.MathProblemSolverUnitTest" time="0.0"/>
+  <testcase name="testBug79NormalizeAnswerTokenStripsBengaliAndEnglishUnitSuffixes" classname="com.example.MathProblemSolverUnitTest" time="0.009"/>
+  <testcase name="testFloorSqrtContractBoundariesAndNegativeInput" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testRatioSimplifyValidation" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testDecimalExpressionEvaluation" classname="com.example.MathProblemSolverUnitTest" time="0.003"/>
+  <testcase name="testSimilarProblemGeneratorAllTopics" classname="com.example.MathProblemSolverUnitTest" time="0.009"/>
+  <testcase name="testFractionAdditionAndSimplification" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testLinearInequalityAndAbsoluteValueAllSignCombinations" classname="com.example.MathProblemSolverUnitTest" time="0.022"/>
+  <testcase name="testUnaryPositiveOperator" classname="com.example.MathProblemSolverUnitTest" time="0.004"/>
+  <testcase name="testCompoundLinearEquations" classname="com.example.MathProblemSolverUnitTest" time="0.008"/>
+  <testcase name="testSharedMathEngineRationalAndAnswerEquivalence" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testCompoundLinearEquationMalformedAndUnsupported" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testPercentageCalculations" classname="com.example.MathProblemSolverUnitTest" time="0.005"/>
+  <testcase name="testBengaliDecimalInputParsing" classname="com.example.MathProblemSolverUnitTest" time="0.014"/>
+  <testcase name="testFactorizationAndSimplification" classname="com.example.MathProblemSolverUnitTest" time="0.005"/>
+  <testcase name="testRatioDivisionAndProportion" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testSharedMathEngineQuadraticClassificationAndFactorizationPrecision" classname="com.example.MathProblemSolverUnitTest" time="0.003"/>
+  <testcase name="testCompoundInterestExactnessAndPedagogyAcross16Topics" classname="com.example.MathProblemSolverUnitTest" time="0.007"/>
+  <testcase name="testPrimeFactorizationBoundaries" classname="com.example.MathProblemSolverUnitTest" time="0.006"/>
+  <testcase name="testHcfLcm" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testQuadraticEquationsRealEqualAndComplex" classname="com.example.MathProblemSolverUnitTest" time="0.003"/>
+  <testcase name="testArithmeticBodmasCorrectness" classname="com.example.MathProblemSolverUnitTest" time="0.002"/>
+  <testcase name="testSimultaneousLinear2x2RankClassificationAllCases" classname="com.example.MathProblemSolverUnitTest" time="0.013"/>
+  <testcase name="testLearningModesDifferences" classname="com.example.MathProblemSolverUnitTest" time="0.001"/>
+  <testcase name="testAtomicBodmasExpectedIntermediateStepValuesAndSelfCheckValidation" classname="com.example.MathProblemSolverUnitTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

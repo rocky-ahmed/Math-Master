@@ -5254,22 +5254,7 @@ class MathViewModel @JvmOverloads constructor(
         }
         syncTopNavigationSnapshot()
         viewModelScope.launch {
-            val savedScoped = repository.getBcsUserProfile("profile_${profile.id}")
-            val currentProfile = repository.getBcsUserProfile("active_profile")
-            val nextActive = if (savedScoped != null) {
-                savedScoped.copy(
-                    profileId = "active_profile",
-                    selectedExamProfileId = profile.id,
-                    updatedAt = System.currentTimeMillis()
-                )
-            } else {
-                (currentProfile ?: com.example.data.model.BcsUserProfileEntity()).copy(
-                    profileId = "active_profile",
-                    selectedExamProfileId = profile.id,
-                    updatedAt = System.currentTimeMillis()
-                )
-            }
-            repository.saveBcsUserProfile(nextActive)
+            repository.switchBcsExamProfile(profile.id)
         }
     }
 

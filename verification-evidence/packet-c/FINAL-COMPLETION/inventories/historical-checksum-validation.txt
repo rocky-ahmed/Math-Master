@@ -1,0 +1,93 @@
+=== verification-evidence/packet-c/C-01-tests/batch-5/SHA256SUMS.txt ===
+TEST-com.example.ApplicationWideScrollRestorationUnitTest.xml: OK
+TEST-com.example.BookContentProvenanceRegressionTest.xml: OK
+TEST-com.example.HomeNavigationAndOrderingUnitTest.xml: OK
+TEST-com.example.PacketBDashboardActivityAndContrastTest.xml: OK
+TEST-com.example.PacketBStreakAndActivityRegressionTest.xml: OK
+TEST-com.example.Phase3KeyIsolationAndNavigationTest.xml: OK
+TEST-com.example.Phase3MemoryAndPdfCacheTest.xml: OK
+TEST-com.example.PrincipalAuditBug94To97RegressionTest.xml: OK
+TEST-com.example.UiUxBugRemediationRegressionTest.xml: OK
+TEST-com.example.UnknownBookmarkCategoryRegressionTest.xml: OK
+gradle-console.log: OK
+EXIT=0
+=== verification-evidence/packet-c/C-01-tests/batch-6-final-verified/SHA256SUMS.txt ===
+gradle-console.log: OK
+TEST-com.example.ComprehensiveAuditBugFixRegressionTest.xml: OK
+TEST-com.example.Phase4Wp41IntegrityRegressionTest.xml: OK
+TEST-com.example.EcosystemUpgradeV7UnitTest.xml: OK
+EXIT=0
+=== verification-evidence/packet-c/C-01-tests/batch-6-isolation-check/SHA256SUMS.txt ===
+gradle-console.log: OK
+TEST-com.example.EcosystemUpgradeV7UnitTest.xml: OK
+EXIT=0
+=== verification-evidence/packet-c/C-01-tests/batch-6-recovery-1/SHA256SUMS.txt ===
+gradle-console.log: OK
+TEST-com.example.EcosystemUpgradeV7UnitTest.xml: OK
+EXIT=0
+=== verification-evidence/packet-c/C-01-tests/batch-6-recovery-2-pdf/SHA256SUMS.txt ===
+gradle-console.log: OK
+TEST-com.example.EcosystemUpgradeV7UnitTest.xml: OK
+EXIT=0
+=== verification-evidence/packet-c/C-01-tests/batch-7-final-verified/SHA256SUMS.txt ===
+TEST-com.example.ExampleRobolectricTest.xml: OK
+gradle-console.log: OK
+EXIT=0
+=== verification-evidence/packet-c/C-01-tests/batch-7-isolation-check/SHA256SUMS.txt ===
+TEST-com.example.ExampleRobolectricTest.xml: OK
+gradle-console.log: OK
+EXIT=0
+=== verification-evidence/packet-c/C-02-static-analysis/api24-biginteger-fix/verification-run-2/SHA256SUMS.txt ===
+sha256sum: gradle-console.log: No such file or directory
+gradle-console.log: FAILED open or read
+tests/TEST-com.example.MathProblemSolverUnitTest.xml: OK
+compilation/gradle-console.log: OK
+lint/debug/lint-results-debug.xml: OK
+lint/debug/lint-results-debug.html: OK
+lint/debug/lint-results-debug.txt: OK
+lint/release/lint-results-release.xml: OK
+lint/release/lint-results-release.html: OK
+lint/release/lint-results-release.txt: OK
+sha256sum: WARNING: 1 listed file could not be read
+EXIT=1
+=== verification-evidence/packet-c/C-02-static-analysis/compilation/SHA256SUMS.txt ===
+compileDebugKotlin.log: OK
+compileDebugUnitTestKotlin.log: OK
+compileReleaseKotlin.log: OK
+EXIT=0
+=== verification-evidence/packet-c/C-02-static-analysis/dependencies/SHA256SUMS.txt ===
+debugRuntimeClasspath.txt: OK
+releaseRuntimeClasspath.txt: OK
+debugUnitTestRuntimeClasspath.txt: OK
+EXIT=0
+=== verification-evidence/packet-c/C-02-static-analysis/final-summary/SHA256SUMS.txt ===
+C-02-summary.md: OK
+EXIT=0
+=== verification-evidence/packet-c/C-02-static-analysis/lint/SHA256SUMS.txt ===
+lintDebug.log: OK
+lintRelease.log: OK
+lint-results-debug.html: OK
+lint-results-debug.txt: OK
+lint-results-debug.xml: OK
+lint-results-release.html: OK
+lint-results-release.txt: OK
+lint-results-release.xml: OK
+EXIT=0
+=== verification-evidence/packet-c/C-02-static-analysis/task-inventory/SHA256SUMS.txt ===
+app-tasks-all.txt: OK
+EXIT=0
+=== verification-evidence/packet-c/C-03-database-audit/migration-v11-tests/SHA256SUMS.txt ===
+C-03-01-migration-v11-summary.md: OK
+TEST-com.example.RoomV11EndToEndMigrationIntegrityTest.xml: OK
+gradle-console.log: OK
+EXIT=0
+=== verification-evidence/packet-c/C-03-database-audit/transaction-atomicity/SHA256SUMS.txt ===
+C-03-02-transaction-atomicity-summary.md: OK
+TEST-com.example.RoomTransactionAtomicityAndRollbackTest.xml: OK
+gradle-console.log: OK
+EXIT=0
+=== verification-run-2/compilation/SHA256SUMS.txt (if exists) ===
+total 4
+drwxr-xr-x 1 root root   60 Dec  1 09:43 .
+drwxr-xr-x 1 root root  120 Dec  1 09:43 ..
+-rw-r--r-- 1 root root 3548 Dec  1 09:43 gradle-console.log

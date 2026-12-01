@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.Phase2CustomizationEngineTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:37:59.553Z" hostname="localhost" time="1.849">
+  <properties/>
+  <testcase name="contrastWarningBanner_appearsAndAutoAdjustResolvesInLightAndDarkModes" classname="com.example.Phase2CustomizationEngineTest" time="0.949"/>
+  <testcase name="all15NewlyWiredFields_persistAndRestoreAcrossViewModelRestart" classname="com.example.Phase2CustomizationEngineTest" time="0.241"/>
+  <testcase name="categoryAndSectionResets_restoreExactDefaultsAndWiredUiControlsWork" classname="com.example.Phase2CustomizationEngineTest" time="0.527"/>
+  <testcase name="sanitizedClamping_boundsAllNumericFieldsAndNormalizesOrRejectsHex" classname="com.example.Phase2CustomizationEngineTest" time="0.124"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -97,9 +97,16 @@ class MathRepository(private val dao: MathDao) {
         private val BCS_PREFIX_REGEX = Regex("""^(?:bcs_ma_exam|bcs_mistake_retry|bcs_exam|bcs_prev)_\d+_""")
         private val BCS_REPEAT_SUFFIX_REGEX = Regex("""_rep_\d+$""")
 
-        // Independent WP4.1 serialization locks (strictly disjoint from dailyStudyWriteMutex; never nested).
+        // Independent serialization locks (strictly disjoint; never nested across one another).
+        private val dailyStudyWriteMutex = Mutex()
         private val bcsStudyGoalMutex = Mutex()
         private val mistakeResolutionMutex = Mutex()
+        private val bookProgressMutex = Mutex()
+        private val bookReadingStateMutex = Mutex()
+        private val bcsProfileMutex = Mutex()
+        private val formulaMasteryMutex = Mutex()
+        private val progressWriteMutex = Mutex()
+        private val spacedRevisionMutex = Mutex()
 
         fun todayDateKey(timestampMs: Long = System.currentTimeMillis()): String {
             val sdf = DATE_FORMAT_THREAD_LOCAL.get() ?: SimpleDateFormat("yyyy-MM-dd", Locale.US).also {
@@ -180,10 +187,9 @@ class MathRepository(private val dao: MathDao) {
     }
 
     suspend fun toggleLearnedAuthoritative(itemId: String): Boolean {
-        val currentlyLearned = dao.getProgressByItemId(itemId)?.isLearned == true
-        val nextLearned = !currentlyLearned
-        setItemLearned(itemId, nextLearned)
-        return nextLearned
+        return progressWriteMutex.withLock {
+            dao.toggleLearnedAuthoritativeTransaction(itemId, System.currentTimeMillis())
+        }
     }
 
     suspend fun recordPractice(itemId: String) {
@@ -236,33 +242,20 @@ class MathRepository(private val dao: MathDao) {
         durationSeconds: Int,
         now: Long = System.currentTimeMillis()
     ) {
-        val key = "${module}_${topicId}_${difficulty}"
-        val existing = dao.getTopicAnalyticsByKey(key)
-        val updated = if (existing == null) {
-            TopicAnalyticsEntity(
-                analyticsKey = key,
+        dailyStudyWriteMutex.lockWith {
+            dao.upsertTopicMasteryDeltaTransaction(
                 module = module,
                 topicId = topicId,
                 topicTitleBn = topicTitleBn,
                 difficulty = difficulty,
-                totalAttempted = max(0, attemptedDelta),
-                totalCorrect = max(0, correctDelta),
-                totalWrong = max(0, wrongDelta),
-                bestStreak = max(0, bestStreak),
-                totalTimeSeconds = max(0, durationSeconds),
-                lastPracticedAt = now
-            )
-        } else {
-            existing.copy(
-                totalAttempted = existing.totalAttempted + max(0, attemptedDelta),
-                totalCorrect = existing.totalCorrect + max(0, correctDelta),
-                totalWrong = existing.totalWrong + max(0, wrongDelta),
-                bestStreak = max(existing.bestStreak, bestStreak),
-                totalTimeSeconds = existing.totalTimeSeconds + max(0, durationSeconds),
-                lastPracticedAt = now
+                attemptedDelta = attemptedDelta,
+                correctDelta = correctDelta,
+                wrongDelta = wrongDelta,
+                bestStreak = bestStreak,
+                durationSeconds = durationSeconds,
+                now = now
             )
         }
-        dao.upsertTopicAnalytics(updated)
     }
 
     suspend fun recordSessionAndAnalytics(
@@ -449,8 +442,6 @@ class MathRepository(private val dao: MathDao) {
 
     internal var studyFlushFaultInjector: ((StudyTimerFlushOperation) -> StudyFlushFaultPoint)? = null
 
-    private val dailyStudyWriteMutex = kotlinx.coroutines.sync.Mutex()
-
     suspend fun applyStudyTimerFlushOperation(
         operation: StudyTimerFlushOperation,
         timestampMs: Long = System.currentTimeMillis()
@@ -497,33 +488,16 @@ class MathRepository(private val dao: MathDao) {
         dateKeyOverride: String? = null
     ) = dailyStudyWriteMutex.lockWith {
         val dateKey = dateKeyOverride?.takeIf { it.isNotBlank() } ?: todayDateKey(timestampMs)
-        val existing = dao.getDailyStudyActivityByDate(dateKey)
-        val updated = if (existing == null) {
-            val latestConfigured = dao.getLatestDailyStudyActivity()
-            DailyStudyActivityEntity(
-                dateKey = dateKey,
-                questionsAttempted = max(0, questionsAttemptedDelta),
-                correctCount = max(0, correctDelta),
-                wrongCount = max(0, wrongDelta),
-                studyTimeSeconds = max(0, studyTimeSecondsDelta),
-                examsCompleted = max(0, examsCompletedDelta),
-                practiceSessionsCompleted = max(0, practiceSessionsCompletedDelta),
-                dailyTargetQuestions = latestConfigured?.dailyTargetQuestions ?: 20,
-                dailyTargetMinutes = latestConfigured?.dailyTargetMinutes ?: 15,
-                updatedAt = timestampMs
-            )
-        } else {
-            existing.copy(
-                questionsAttempted = existing.questionsAttempted + max(0, questionsAttemptedDelta),
-                correctCount = existing.correctCount + max(0, correctDelta),
-                wrongCount = existing.wrongCount + max(0, wrongDelta),
-                studyTimeSeconds = existing.studyTimeSeconds + max(0, studyTimeSecondsDelta),
-                examsCompleted = existing.examsCompleted + max(0, examsCompletedDelta),
-                practiceSessionsCompleted = existing.practiceSessionsCompleted + max(0, practiceSessionsCompletedDelta),
-                updatedAt = timestampMs
-            )
-        }
-        dao.upsertDailyStudyActivity(updated)
+        dao.recordDailyStudyDeltaTransaction(
+            dateKey = dateKey,
+            questionsAttemptedDelta = questionsAttemptedDelta,
+            correctDelta = correctDelta,
+            wrongDelta = wrongDelta,
+            studyTimeSecondsDelta = studyTimeSecondsDelta,
+            examsCompletedDelta = examsCompletedDelta,
+            practiceSessionsCompletedDelta = practiceSessionsCompletedDelta,
+            timestampMs = timestampMs
+        )
     }
 
     suspend fun updateDailyStudyTargets(
@@ -531,53 +505,21 @@ class MathRepository(private val dao: MathDao) {
         targetMinutes: Int,
         timestampMs: Long = System.currentTimeMillis()
     ) = dailyStudyWriteMutex.lockWith {
-        updateDailyStudyTargetsInternal(targetQuestions, targetMinutes, timestampMs)
-    }
-
-    private suspend fun updateDailyStudyTargetsInternal(
-        targetQuestions: Int,
-        targetMinutes: Int,
-        timestampMs: Long
-    ) {
-        val safeQuestions = targetQuestions.coerceIn(5, 200)
-        val safeMinutes = targetMinutes.coerceIn(5, 240)
-        val dateKey = todayDateKey(timestampMs)
-        val existing = dao.getDailyStudyActivityByDate(dateKey)
-        val updated = if (existing == null) {
-            DailyStudyActivityEntity(
-                dateKey = dateKey,
-                questionsAttempted = 0,
-                correctCount = 0,
-                wrongCount = 0,
-                studyTimeSeconds = 0,
-                examsCompleted = 0,
-                practiceSessionsCompleted = 0,
-                dailyTargetQuestions = safeQuestions,
-                dailyTargetMinutes = safeMinutes,
-                updatedAt = timestampMs
-            )
-        } else {
-            existing.copy(
-                dailyTargetQuestions = safeQuestions,
-                dailyTargetMinutes = safeMinutes,
-                updatedAt = timestampMs
-            )
-        }
-        dao.upsertDailyStudyActivity(updated)
+        dao.updateDailyStudyTargetsTransaction(
+            targetQuestions = targetQuestions,
+            targetMinutes = targetMinutes,
+            dateKey = todayDateKey(timestampMs),
+            timestampMs = timestampMs
+        )
     }
 
     suspend fun updateDailyStudyTargetMinutesOnly(
         targetMinutes: Int,
         timestampMs: Long = System.currentTimeMillis()
     ) = dailyStudyWriteMutex.lockWith {
-        val safeMinutes = targetMinutes.coerceIn(5, 240)
-        val dateKey = todayDateKey(timestampMs)
-        val existing = dao.getDailyStudyActivityByDate(dateKey)
-        val latestConfigured = existing ?: dao.getLatestDailyStudyActivity()
-        val preservedQuestions = latestConfigured?.dailyTargetQuestions ?: 20
-        updateDailyStudyTargetsInternal(
-            targetQuestions = preservedQuestions,
-            targetMinutes = safeMinutes,
+        dao.updateDailyStudyTargetMinutesOnlyTransaction(
+            targetMinutes = targetMinutes,
+            dateKey = todayDateKey(timestampMs),
             timestampMs = timestampMs
         )
     }
@@ -603,29 +545,17 @@ class MathRepository(private val dao: MathDao) {
         timeSpentDeltaSeconds: Int = 15,
         nowMs: Long = System.currentTimeMillis()
     ) {
-        val lessonKey = "$bookId:$chapterNumber:$lessonId"
-        val existing = dao.getBookLessonProgressByKey(lessonKey)
-        val updated = if (existing == null) {
-            BookLessonProgressEntity(
-                lessonKey = lessonKey,
+        bookProgressMutex.withLock {
+            dao.upsertBookLessonProgressTransaction(
                 bookId = bookId,
                 chapterNumber = chapterNumber,
                 lessonId = lessonId,
                 isCompleted = isCompleted,
                 miniCheckPassed = miniCheckPassed,
-                timeSpentSeconds = max(0, timeSpentDeltaSeconds),
-                lastVisitedAt = nowMs
-            )
-        } else {
-            existing.copy(
-                isCompleted = isCompleted || existing.isCompleted,
-                miniCheckPassed = miniCheckPassed || existing.miniCheckPassed,
-                timeSpentSeconds = existing.timeSpentSeconds + max(0, timeSpentDeltaSeconds),
-                lastVisitedAt = nowMs
+                timeSpentDeltaSeconds = timeSpentDeltaSeconds,
+                nowMs = nowMs
             )
         }
-        dao.upsertBookLessonProgress(updated)
-        setItemLearned("book_lesson_$lessonKey", updated.isCompleted)
     }
 
     suspend fun toggleBookLessonCompleted(
@@ -648,22 +578,14 @@ class MathRepository(private val dao: MathDao) {
         lessonId: String,
         nowMs: Long = System.currentTimeMillis()
     ): Boolean {
-        val lessonKey = "$bookId:$chapterNumber:$lessonId"
-        val existing = dao.getBookLessonProgressByKey(lessonKey)
-        val nextCompleted = !(existing?.isCompleted ?: false)
-        val updated = BookLessonProgressEntity(
-            lessonKey = lessonKey,
-            bookId = bookId,
-            chapterNumber = chapterNumber,
-            lessonId = lessonId,
-            isCompleted = nextCompleted,
-            miniCheckPassed = existing?.miniCheckPassed ?: false,
-            timeSpentSeconds = (existing?.timeSpentSeconds ?: 0) + 10,
-            lastVisitedAt = nowMs
-        )
-        dao.upsertBookLessonProgress(updated)
-        setItemLearned("book_lesson_$lessonKey", nextCompleted)
-        return nextCompleted
+        return bookProgressMutex.withLock {
+            dao.toggleBookLessonCompletedTransaction(
+                bookId = bookId,
+                chapterNumber = chapterNumber,
+                lessonId = lessonId,
+                nowMs = nowMs
+            )
+        }
     }
 
     suspend fun getBookReadingStateByBookId(bookId: String): BookReadingStateEntity? {
@@ -683,41 +605,21 @@ class MathRepository(private val dao: MathDao) {
         activeEditionId: String? = null,
         nowMs: Long = System.currentTimeMillis()
     ) {
-        val existing = dao.getBookReadingStateByBookId(bookId)
-        val resolvedPrinted = printedPage ?: existing?.lastPrintedPage ?: 1
-        val resolvedPdf = pdfPage ?: existing?.lastPdfPage ?: (resolvedPrinted + 5)
-        val updated = if (existing == null) {
-            BookReadingStateEntity(
+        bookReadingStateMutex.withLock {
+            dao.updateBookReadingStateTransaction(
                 bookId = bookId,
-                lastChapterNumber = chapterNumber ?: 1,
-                lastLessonId = lessonId ?: "1.1",
-                lastPracticeMode = practiceMode ?: "BASIC",
-                lastPrintedPage = resolvedPrinted,
-                lastPdfPage = resolvedPdf,
-                totalPagesRead = if (incrementPagesRead) 1 else 0,
-                bookmarkedPagesCsv = "",
-                updatedAt = nowMs,
-                preferredViewMode = preferredViewMode ?: "STRUCTURED",
-                lastZoomScale = (lastZoomScale ?: 1.0f).coerceIn(1.0f, 3.0f),
-                activeEditionId = activeEditionId ?: "NCTB_2026_STANDARD"
-            )
-        } else {
-            // BUG-90 FIX: Only increment totalPagesRead when navigating to a different printed page
-            val shouldIncrementPageRead = incrementPagesRead && existing.lastPrintedPage != resolvedPrinted
-            existing.copy(
-                lastChapterNumber = chapterNumber ?: existing.lastChapterNumber,
-                lastLessonId = lessonId ?: existing.lastLessonId,
-                lastPracticeMode = practiceMode ?: existing.lastPracticeMode,
-                lastPrintedPage = resolvedPrinted,
-                lastPdfPage = resolvedPdf,
-                totalPagesRead = existing.totalPagesRead + (if (shouldIncrementPageRead) 1 else 0),
-                updatedAt = nowMs,
-                preferredViewMode = preferredViewMode ?: existing.preferredViewMode,
-                lastZoomScale = (lastZoomScale ?: existing.lastZoomScale).coerceIn(1.0f, 3.0f),
-                activeEditionId = activeEditionId ?: existing.activeEditionId
+                chapterNumber = chapterNumber,
+                lessonId = lessonId,
+                practiceMode = practiceMode,
+                printedPage = printedPage,
+                pdfPage = pdfPage,
+                incrementPagesRead = incrementPagesRead,
+                preferredViewMode = preferredViewMode,
+                lastZoomScale = lastZoomScale,
+                activeEditionId = activeEditionId,
+                nowMs = nowMs
             )
         }
-        dao.upsertBookReadingState(updated)
     }
 
     suspend fun toggleBookPageBookmark(
@@ -727,45 +629,13 @@ class MathRepository(private val dao: MathDao) {
         chapterTitleBn: String,
         nowMs: Long = System.currentTimeMillis()
     ) {
-        val existing = dao.getBookReadingStateByBookId(bookId)
-        val currentPages = existing?.bookmarkedPagesCsv
-            ?.split(",")
-            ?.mapNotNull { it.trim().toIntOrNull() }
-            ?.toMutableSet() ?: mutableSetOf()
-        val wasBookmarked = currentPages.contains(printedPage)
-        if (wasBookmarked) {
-            currentPages.remove(printedPage)
-        } else {
-            currentPages.add(printedPage)
-        }
-        val csv = currentPages.sorted().joinToString(",")
-        val nextState = (existing ?: BookReadingStateEntity(
-            bookId = bookId,
-            lastChapterNumber = 1,
-            lastLessonId = "1.1",
-            lastPracticeMode = "BASIC",
-            lastPrintedPage = printedPage,
-            lastPdfPage = printedPage + 5,
-            totalPagesRead = 1
-        )).copy(
-            bookmarkedPagesCsv = csv,
-            updatedAt = nowMs
-        )
-        dao.upsertBookReadingState(nextState)
-
-        val bookmarkId = "book_page_${bookId}_$printedPage"
-        if (wasBookmarked) {
-            dao.deleteBookmarkById(bookmarkId)
-        } else {
-            dao.insertBookmark(
-                BookmarkEntity(
-                    id = bookmarkId,
-                    category = "BOOK_PAGE",
-                    titleBn = "$bookTitleBn • পৃষ্ঠা $printedPage",
-                    subtitleBn = chapterTitleBn,
-                    detailBn = "মূল পাঠ্যবইয়ের পৃষ্ঠা $printedPage (PDF পৃষ্ঠা ${printedPage + 5})",
-                    timestamp = nowMs
-                )
+        bookReadingStateMutex.withLock {
+            dao.toggleBookPageBookmarkTransaction(
+                bookId = bookId,
+                printedPage = printedPage,
+                bookTitleBn = bookTitleBn,
+                chapterTitleBn = chapterTitleBn,
+                nowMs = nowMs
             )
         }
     }
@@ -813,18 +683,20 @@ class MathRepository(private val dao: MathDao) {
         chapterTitleBn: String,
         nowMs: Long = System.currentTimeMillis()
     ) {
-        dao.recordBookQuestionMistakeTransaction(
-            questionId = questionId,
-            bookId = bookId,
-            chapterNumber = chapterNumber,
-            questionPromptBn = questionPromptBn,
-            wrongAnswerBn = wrongAnswerBn,
-            correctAnswerBn = correctAnswerBn,
-            explanationBn = explanationBn,
-            sourceProvenance = sourceProvenance,
-            chapterTitleBn = chapterTitleBn,
-            nowMs = nowMs
-        )
+        mistakeResolutionMutex.withLock {
+            dao.recordBookQuestionMistakeTransaction(
+                questionId = questionId,
+                bookId = bookId,
+                chapterNumber = chapterNumber,
+                questionPromptBn = questionPromptBn,
+                wrongAnswerBn = wrongAnswerBn,
+                correctAnswerBn = correctAnswerBn,
+                explanationBn = explanationBn,
+                sourceProvenance = sourceProvenance,
+                chapterTitleBn = chapterTitleBn,
+                nowMs = nowMs
+            )
+        }
     }
 
     suspend fun markBookMistakeResolved(
@@ -842,7 +714,9 @@ class MathRepository(private val dao: MathDao) {
     }
 
     suspend fun deleteBookMistake(questionId: String) {
-        dao.deleteBookMistakeTransaction(questionId)
+        mistakeResolutionMutex.withLock {
+            dao.deleteBookMistakeTransaction(questionId)
+        }
     }
 
     suspend fun scheduleSpacedRevisionItem(
@@ -855,22 +729,18 @@ class MathRepository(private val dao: MathDao) {
         resetToFirstStage: Boolean = false,
         nowMs: Long = System.currentTimeMillis()
     ) {
-        val existing = dao.getBookSpacedRevisionById(itemId)
-        val stage = if (resetToFirstStage || existing == null) 0 else existing.intervalStage
-        val nextEpoch = nextSpacedReviewEpochMs(stage, nowMs)
-        dao.upsertBookSpacedRevision(
-            BookSpacedRevisionEntity(
+        spacedRevisionMutex.withLock {
+            dao.scheduleSpacedRevisionItemTransaction(
                 itemId = itemId,
                 itemType = itemType,
                 bookId = bookId,
                 chapterNumber = chapterNumber,
                 titleBn = titleBn,
                 subtitleBn = subtitleBn,
-                intervalStage = stage,
-                nextReviewEpochMs = nextEpoch,
-                lastReviewedAt = nowMs
+                resetToFirstStage = resetToFirstStage,
+                nowMs = nowMs
             )
-        )
+        }
     }
 
     suspend fun advanceSpacedRevisionItem(
@@ -878,20 +748,13 @@ class MathRepository(private val dao: MathDao) {
         answeredCorrectly: Boolean,
         nowMs: Long = System.currentTimeMillis()
     ) {
-        val existing = dao.getBookSpacedRevisionById(itemId) ?: return
-        val nextStage = if (answeredCorrectly) {
-            (existing.intervalStage + 1).coerceAtMost(4)
-        } else {
-            0
-        }
-        val nextEpoch = nextSpacedReviewEpochMs(nextStage, nowMs)
-        dao.upsertBookSpacedRevision(
-            existing.copy(
-                intervalStage = nextStage,
-                nextReviewEpochMs = nextEpoch,
-                lastReviewedAt = nowMs
+        spacedRevisionMutex.withLock {
+            dao.advanceSpacedRevisionItemTransaction(
+                itemId = itemId,
+                answeredCorrectly = answeredCorrectly,
+                nowMs = nowMs
             )
-        )
+        }
     }
 
     // ==========================================
@@ -902,11 +765,17 @@ class MathRepository(private val dao: MathDao) {
     }
 
     suspend fun saveBcsUserProfile(profile: com.example.data.model.BcsUserProfileEntity) {
-        dao.upsertBcsUserProfile(profile)
-        // Also persist a profile-scoped snapshot row so switching profiles restores each profile's stage/targets
-        val scopedProfileId = "profile_${profile.selectedExamProfileId}"
-        if (profile.profileId != scopedProfileId) {
-            dao.upsertBcsUserProfile(profile.copy(profileId = scopedProfileId))
+        bcsProfileMutex.withLock {
+            dao.saveBcsUserProfileTransaction(profile)
+        }
+    }
+
+    suspend fun switchBcsExamProfile(
+        examProfileId: String,
+        nowMs: Long = System.currentTimeMillis()
+    ) {
+        bcsProfileMutex.withLock {
+            dao.switchBcsActiveProfileTransaction(examProfileId, nowMs)
         }
     }
 
@@ -1206,9 +1075,8 @@ class MathRepository(private val dao: MathDao) {
         errorType: String = "CONCEPTUAL",
         nowMs: Long = System.currentTimeMillis()
     ) {
-        val existing = dao.getUnifiedMistakeByKey(mistakeKey)
-        val updated = if (existing == null) {
-            UnifiedMistakeEntity(
+        mistakeResolutionMutex.withLock {
+            dao.recordUnifiedMistakeTransaction(
                 mistakeKey = mistakeKey,
                 sourceModule = sourceModule,
                 subjectId = subjectId,
@@ -1218,25 +1086,9 @@ class MathRepository(private val dao: MathDao) {
                 correctAnswerBn = correctAnswerBn,
                 diagnosticExplanationBn = diagnosticExplanationBn,
                 errorType = errorType,
-                failureCount = 1,
-                reviewIntervalDays = 1,
-                nextReviewAtMillis = nextSpacedReviewEpochMs(0, nowMs),
-                resolved = false,
-                lastFailedAtMillis = nowMs
-            )
-        } else {
-            existing.copy(
-                userAnswerBn = userAnswerBn,
-                correctAnswerBn = correctAnswerBn,
-                diagnosticExplanationBn = diagnosticExplanationBn,
-                failureCount = existing.failureCount + 1,
-                reviewIntervalDays = 1,
-                nextReviewAtMillis = nextSpacedReviewEpochMs(0, nowMs),
-                resolved = false,
-                lastFailedAtMillis = nowMs
+                nowMs = nowMs
             )
         }
-        dao.upsertUnifiedMistake(updated)
     }
 
     suspend fun resolveUnifiedMistake(
@@ -1258,7 +1110,9 @@ class MathRepository(private val dao: MathDao) {
     }
 
     suspend fun deleteUnifiedMistake(mistakeKey: String) {
-        dao.deleteUnifiedMistakeByKey(mistakeKey)
+        mistakeResolutionMutex.withLock {
+            dao.deleteUnifiedMistakeTransaction(mistakeKey)
+        }
     }
 
     suspend fun recordFormulaMastery(
@@ -1267,24 +1121,14 @@ class MathRepository(private val dao: MathDao) {
         masteryLevel: String = "MASTERED",
         nowMs: Long = System.currentTimeMillis()
     ) {
-        val existing = dao.getFormulaMasteryById(formulaId)
-        val updated = if (existing == null) {
-            FormulaMasteryEntity(
+        formulaMasteryMutex.withLock {
+            dao.recordFormulaMasteryTransaction(
                 formulaId = formulaId,
                 subjectId = subjectId,
                 masteryLevel = masteryLevel,
-                practiceCount = 1,
-                lastPracticedAtMillis = nowMs
-            )
-        } else {
-            existing.copy(
-                masteryLevel = masteryLevel,
-                practiceCount = existing.practiceCount + 1,
-                lastPracticedAtMillis = nowMs
+                nowMs = nowMs
             )
         }
-        dao.upsertFormulaMastery(updated)
-        setItemLearned("formula_lib_$formulaId", masteryLevel == "MASTERED")
     }
 }
 

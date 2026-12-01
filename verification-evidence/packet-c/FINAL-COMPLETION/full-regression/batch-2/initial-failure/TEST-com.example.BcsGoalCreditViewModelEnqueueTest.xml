@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.BcsGoalCreditViewModelEnqueueTest" tests="10" skipped="0" failures="1" errors="0" timestamp="2026-12-01T11:27:15.599Z" hostname="localhost" time="1.171">
+  <properties/>
+  <testcase name="test9_missingOrInvalidLedger_failsClosedWithNoGoalMutation_andCancellationPropagates" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.095"/>
+  <testcase name="test3_midnightBoundary_capturesDay1TargetDateKeyAndCreditsDay1OnDay2" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.093"/>
+  <testcase name="test1_wp41EligibleAttempt_enqueuesPendingLedgerRecordAtomicallyDuringFinalization" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.352">
+    <failure message="java.lang.AssertionError: Rolled-back finalization must not leave orphaned PENDING ledger row expected null, but was:&lt;BcsGoalCreditRecordEntity(attemptId=bcs_mock_1796124435864_2, examProfileId=BCS_50TH_PRELIM_2025, targetDateKey=2026-12-01, questionsDelta=2, studyTimeMinutesDelta=1, mockExamsDelta=1, revisionsDelta=0, status=PENDING, createdAtMs=1796124435866, creditedAtMs=null)&gt;" type="java.lang.AssertionError">java.lang.AssertionError: Rolled-back finalization must not leave orphaned PENDING ledger row expected null, but was:&lt;BcsGoalCreditRecordEntity(attemptId=bcs_mock_1796124435864_2, examProfileId=BCS_50TH_PRELIM_2025, targetDateKey=2026-12-01, questionsDelta=2, studyTimeMinutesDelta=1, mockExamsDelta=1, revisionsDelta=0, status=PENDING, createdAtMs=1796124435866, creditedAtMs=null)&gt;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotNull(Assert.java:756)
+	at org.junit.Assert.assertNull(Assert.java:738)
+	at com.example.BcsGoalCreditViewModelEnqueueTest$test1_wp41EligibleAttempt_enqueuesPendingLedgerRecordAtomicallyDuringFinalization$4.invokeSuspend(BcsGoalCreditViewModelEnqueueTest.kt:213)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:33)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+</failure>
+  </testcase>
+  <testcase name="test7_alreadyCredited_updatesUiStateWithoutSecondGoalIncrementAndPreservesCreditedAtMs" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.116"/>
+  <testcase name="test5_creditDelegation_usesLedgerApiOnly_andIgnoresForgedInMemoryDelta" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.077"/>
+  <testcase name="test10_bcsGc01Isolation_backgroundAttemptCompletionDoesNotOverwriteSelectedAttemptUi" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.092"/>
+  <testcase name="test2_exactPendingPayload_persistsAllRequiredFieldsVerbatim" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.081"/>
+  <testcase name="test6_appliedResult_marksSelectedAttemptCreditedWithoutSharedPreferencesReceipt" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.084"/>
+  <testcase name="test4_nonWp41Attempt_doesNotCreatePendingLedgerRecordOrMutateGoals" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.088"/>
+  <testcase name="test8_pendingFailure_restoresRetryableStateFromPersistedRow_andRetriesCleanlyOnce" classname="com.example.BcsGoalCreditViewModelEnqueueTest" time="0.083"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

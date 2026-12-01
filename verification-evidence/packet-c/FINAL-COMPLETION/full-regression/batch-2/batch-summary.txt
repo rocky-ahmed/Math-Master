@@ -1,0 +1,10 @@
+batch-2: classes=9 tests=72 passed=72 failures=0 errors=0 skipped=0
+TEST-com.example.BcsGoalCreditCompletedAttemptReconciliationTest.xml: tests=10 passed=10 failures=0 errors=0 skipped=0 time=11.956s (cmp=OK)
+TEST-com.example.BcsGoalCreditDaoTransactionTest.xml: tests=9 passed=9 failures=0 errors=0 skipped=0 time=1.066s (cmp=OK)
+TEST-com.example.BcsGoalCreditIsolationRegressionTest.xml: tests=5 passed=5 failures=0 errors=0 skipped=0 time=0.818s (cmp=OK)
+TEST-com.example.BcsGoalCreditMigration10To11Test.xml: tests=2 passed=2 failures=0 errors=0 skipped=0 time=0.415s (cmp=OK)
+TEST-com.example.BcsGoalCreditRecoveryRepositoryTest.xml: tests=6 passed=6 failures=0 errors=0 skipped=0 time=0.641s (cmp=OK)
+TEST-com.example.BcsGoalCreditRepositoryTest.xml: tests=10 passed=10 failures=0 errors=0 skipped=0 time=0.784s (cmp=OK)
+TEST-com.example.BcsGoalCreditStartupRecoveryTest.xml: tests=8 passed=8 failures=0 errors=0 skipped=0 time=0.802s (cmp=OK)
+TEST-com.example.BcsGoalCreditViewModelEnqueueTest.xml: tests=10 passed=10 failures=0 errors=0 skipped=0 time=1.123s (cmp=OK)
+TEST-com.example.BcsPreparationCenterUnitTest.xml: tests=12 passed=12 failures=0 errors=0 skipped=0 time=0.809s (cmp=OK)

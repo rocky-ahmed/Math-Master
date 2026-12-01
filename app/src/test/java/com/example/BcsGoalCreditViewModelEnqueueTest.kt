@@ -197,12 +197,30 @@ class BcsGoalCreditViewModelEnqueueTest {
             """.trimIndent()
         )
         val rolledBackAttemptId = startAndAnswerBcsMock(vm, clock, questionCount = 3, answersToProvide = 2, elapsedSeconds = 60L)
+        awaitConditionWithMainLooper {
+            runBlocking(Dispatchers.IO) {
+                db.mathDao().getExamAttemptById(rolledBackAttemptId)?.status == "IN_PROGRESS"
+            }
+        }
+        val finalizationOutcome = CompletableDeferred<Throwable?>()
+        vm.quizFinalizationExecutorForTesting = { id, _, _, defaultExecute ->
+            if (id == rolledBackAttemptId) {
+                val result = runCatching { defaultExecute() }
+                finalizationOutcome.complete(result.exceptionOrNull())
+                result.getOrThrow()
+            } else {
+                defaultExecute()
+            }
+        }
         try {
             vm.finishQuizSession()
-            // Wait briefly for the finalization coroutine to run and roll back
-            Thread.sleep(250)
-            Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            val thrown = awaitWithMainLooper(finalizationOutcome)
+            awaitConditionWithMainLooper {
+                vm.getActiveQuizFinalizationJobForTesting(rolledBackAttemptId) == null
+            }
+            assertNotNull("Injected trigger failure must abort finalization transaction", thrown)
         } finally {
+            vm.quizFinalizationExecutorForTesting = null
             sqlite.execSQL("DROP TRIGGER IF EXISTS fail_quiz_scores_stage4a_t1")
         }
         runBlocking(Dispatchers.IO) {

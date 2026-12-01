@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.UiSpacingAndLayoutAuditUnitTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:38:07.208Z" hostname="localhost" time="0.531">
+  <properties/>
+  <testcase name="verify BUG-59 nested Scaffold modifier propagation and WindowInsets deduplication" classname="com.example.UiSpacingAndLayoutAuditUnitTest" time="0.087"/>
+  <testcase name="verify BUG-62 MathSectionHeader avoids duplicate horizontal padding and LazyLists use contentPadding" classname="com.example.UiSpacingAndLayoutAuditUnitTest" time="0.046"/>
+  <testcase name="verify BUG-61 opaque blended container color eliminates translucent ElevatedCard shadow artifact" classname="com.example.UiSpacingAndLayoutAuditUnitTest" time="0.045"/>
+  <testcase name="verify BUG-65 and BUG-66 interactive control sizing and navigation across Dashboard and Quizzes" classname="com.example.UiSpacingAndLayoutAuditUnitTest" time="0.198"/>
+  <testcase name="verify BUG-60 SpaceBetween card headers assign weight(1f) so trailing actions never clip" classname="com.example.UiSpacingAndLayoutAuditUnitTest" time="0.038"/>
+  <testcase name="verify BUG-63 peer card rows use IntrinsicSize Max and fillMaxHeight for uniform card heights" classname="com.example.UiSpacingAndLayoutAuditUnitTest" time="0.046"/>
+  <testcase name="verify BUG-67 centralized MathSpacingSystem semantic tokens and list contentPadding" classname="com.example.UiSpacingAndLayoutAuditUnitTest" time="0.032"/>
+  <testcase name="verify BUG-64 MentalMathSummaryView review cards use theme-safe blended container color in dark mode" classname="com.example.UiSpacingAndLayoutAuditUnitTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

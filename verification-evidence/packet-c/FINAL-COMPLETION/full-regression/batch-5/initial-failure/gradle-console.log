@@ -1,0 +1,77 @@
+Calculating task graph as no cached configuration is available for tasks: :app:testDebugUnitTest --tests com.example.ApplicationWideScrollRestorationUnitTest --tests com.example.BookContentProvenanceRegressionTest --tests com.example.HomeNavigationAndOrderingUnitTest --tests com.example.PacketBDashboardActivityAndContrastTest --tests com.example.PacketBStreakAndActivityRegressionTest --tests com.example.Phase3KeyIsolationAndNavigationTest --tests com.example.Phase3MemoryAndPdfCacheTest --tests com.example.PrincipalAuditBug94To97RegressionTest --tests com.example.UiUxBugRemediationRegressionTest --tests com.example.UnknownBookmarkCategoryRegressionTest
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:kspDebugUnitTestKotlin UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest
+
+PacketBDashboardActivityAndContrastTest > b02_c_dayWithNoQualifyingActivityOrTargetConfigOnly_remainsInactive FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at PacketBDashboardActivityAndContrastTest.kt:294
+
+PacketBDashboardActivityAndContrastTest > b02_a_genuineStudyTimeOnlyDayWithZeroQuestions_displaysActiveStylingAndTimeMetric FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at PacketBDashboardActivityAndContrastTest.kt:178
+
+PacketBDashboardActivityAndContrastTest > b02_e_multipleQualifyingSessionsOnSameDay_mergeIntoSingleActiveCalendarDay FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at PacketBDashboardActivityAndContrastTest.kt:461
+
+PacketBDashboardActivityAndContrastTest > b02_h_dashboardAndStudyStreak_agreeOnSameAuthoritativeActivityRecords FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at PacketBDashboardActivityAndContrastTest.kt:718
+
+PacketBStreakAndActivityRegressionTest > b01_c_firstGenuineCompletedStudyEvent_recordsActivityAndEstablishesStreakOne FAILED
+    java.lang.AssertionError at PacketBStreakAndActivityRegressionTest.kt:226
+
+PacketBStreakAndActivityRegressionTest > b01_g_applicationRecreation_doesNotDuplicateDailyActivityOrMutateStreak FAILED
+    java.lang.AssertionError at PacketBStreakAndActivityRegressionTest.kt:360
+
+Phase3MemoryAndPdfCacheTest > a07_searchBookmarkAndPracticeRevisionPageRoutes_missingPdf_resolveSafelyThroughStructuredReader FAILED
+    androidx.compose.ui.test.ComposeTimeoutException at Phase3MemoryAndPdfCacheTest.kt:731
+
+77 tests completed, 7 failed
+
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///app/applet/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 37s
+33 actionable tasks: 1 executed, 32 up-to-date
+Configuration cache entry stored.
