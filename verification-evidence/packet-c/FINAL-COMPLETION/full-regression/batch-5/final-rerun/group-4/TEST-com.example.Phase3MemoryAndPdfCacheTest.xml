@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.Phase3MemoryAndPdfCacheTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-01T18:46:29.125Z" hostname="localhost" time="17.831">
+  <properties/>
+  <testcase name="resolveOfflinePdfFile_8ConcurrentCoroutines_mutexSerializesExtraction" classname="com.example.Phase3MemoryAndPdfCacheTest" time="10.149"/>
+  <testcase name="math3dViewport_lifecycleTransitions_driveGlSurfaceViewOnPauseAndOnResume" classname="com.example.Phase3MemoryAndPdfCacheTest" time="0.894"/>
+  <testcase name="a07_chapterOverviewAndLessonPageActions_missingPdf_openStructuredReaderAndKeepPdfDisabled" classname="com.example.Phase3MemoryAndPdfCacheTest" time="2.981"/>
+  <testcase name="computeSafeCacheBudgetBytes_verifiesAll4FormulaBranchesAndStrictCeiling" classname="com.example.Phase3MemoryAndPdfCacheTest" time="0.216"/>
+  <testcase name="a07_class910BookDetailAndReader_gracefulBengaliFallback_pdfActionsDisabled_structuredNavigationIntact" classname="com.example.Phase3MemoryAndPdfCacheTest" time="1.139"/>
+  <testcase name="a07_searchBookmarkAndPracticeRevisionPageRoutes_missingPdf_resolveSafelyThroughStructuredReader" classname="com.example.Phase3MemoryAndPdfCacheTest" time="1.498"/>
+  <testcase name="a07_pdfResolverAndCurriculumIntegrity_class6To8Available_class910MissingDetected_all17ChaptersIntact" classname="com.example.Phase3MemoryAndPdfCacheTest" time="0.389"/>
+  <testcase name="bookPdfRenderCachePool_enforcesByteBudgetMax6EntriesAndOnTrimMemory" classname="com.example.Phase3MemoryAndPdfCacheTest" time="0.142"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

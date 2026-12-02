@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.BookContentProvenanceRegressionTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:38:35.589Z" hostname="localhost" time="4.027">
+<testsuite name="com.example.BookContentProvenanceRegressionTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-02T03:33:18.167Z" hostname="localhost" time="3.55">
   <properties/>
-  <testcase name="b03_i_emptyAndMissingContent_doesNotInventProvenanceOrItems" classname="com.example.BookContentProvenanceRegressionTest" time="0.394"/>
-  <testcase name="b03_k_secondarySections_keyDefinitions_groupMixedProvenanceAndPreserveLegacy" classname="com.example.BookContentProvenanceRegressionTest" time="0.982"/>
-  <testcase name="b03_a_exactPageMatch_assignsPagePinnedWithExactPrintedPage" classname="com.example.BookContentProvenanceRegressionTest" time="0.129"/>
-  <testcase name="b03_f_and_g_allFourBooksAndContentPreservation_verifiedAcrossAll47Chapters" classname="com.example.BookContentProvenanceRegressionTest" time="0.135"/>
+  <testcase name="b03_i_emptyAndMissingContent_doesNotInventProvenanceOrItems" classname="com.example.BookContentProvenanceRegressionTest" time="0.345"/>
+  <testcase name="b03_k_secondarySections_keyDefinitions_groupMixedProvenanceAndPreserveLegacy" classname="com.example.BookContentProvenanceRegressionTest" time="0.785"/>
+  <testcase name="b03_a_exactPageMatch_assignsPagePinnedWithExactPrintedPage" classname="com.example.BookContentProvenanceRegressionTest" time="0.13"/>
+  <testcase name="b03_f_and_g_allFourBooksAndContentPreservation_verifiedAcrossAll47Chapters" classname="com.example.BookContentProvenanceRegressionTest" time="0.122"/>
   <testcase name="b03_e_fallbackItemsNeverFabricateRequestedPrintedPage" classname="com.example.BookContentProvenanceRegressionTest" time="0.2"/>
-  <testcase name="b03_h_navigationCompatibility_pageAndChapterNavigationUpdateProvenance" classname="com.example.BookContentProvenanceRegressionTest" time="0.495"/>
-  <testcase name="b03_b_lessonFallback_assignsLessonReferenceWithoutClaimingExactPage" classname="com.example.BookContentProvenanceRegressionTest" time="0.119"/>
-  <testcase name="b03_d_mixedProvenance_preservesPerItemGranularityAndUiBengaliHeadings" classname="com.example.BookContentProvenanceRegressionTest" time="0.602"/>
-  <testcase name="b03_l_secondarySections_exercises_groupMixedChapterFallbackAndLessonReferenceSeparately" classname="com.example.BookContentProvenanceRegressionTest" time="0.575"/>
-  <testcase name="b03_j_duplicateFallbackPrevention_noDuplicateItemsWhenCombiningSources" classname="com.example.BookContentProvenanceRegressionTest" time="0.153"/>
-  <testcase name="b03_m_secondarySections_answerKeys_groupIndividuallyWithoutFirstItemInheritance" classname="com.example.BookContentProvenanceRegressionTest" time="0.145"/>
-  <testcase name="b03_c_chapterFallback_assignsChapterFallbackForChapterLevelItems" classname="com.example.BookContentProvenanceRegressionTest" time="0.084"/>
+  <testcase name="b03_h_navigationCompatibility_pageAndChapterNavigationUpdateProvenance" classname="com.example.BookContentProvenanceRegressionTest" time="0.41"/>
+  <testcase name="b03_b_lessonFallback_assignsLessonReferenceWithoutClaimingExactPage" classname="com.example.BookContentProvenanceRegressionTest" time="0.096"/>
+  <testcase name="b03_d_mixedProvenance_preservesPerItemGranularityAndUiBengaliHeadings" classname="com.example.BookContentProvenanceRegressionTest" time="0.532"/>
+  <testcase name="b03_l_secondarySections_exercises_groupMixedChapterFallbackAndLessonReferenceSeparately" classname="com.example.BookContentProvenanceRegressionTest" time="0.546"/>
+  <testcase name="b03_j_duplicateFallbackPrevention_noDuplicateItemsWhenCombiningSources" classname="com.example.BookContentProvenanceRegressionTest" time="0.135"/>
+  <testcase name="b03_m_secondarySections_answerKeys_groupIndividuallyWithoutFirstItemInheritance" classname="com.example.BookContentProvenanceRegressionTest" time="0.141"/>
+  <testcase name="b03_c_chapterFallback_assignsChapterFallbackForChapterLevelItems" classname="com.example.BookContentProvenanceRegressionTest" time="0.091"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

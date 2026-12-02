@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.Phase4Wp41IntegrityRegressionTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-02T03:45:28.648Z" hostname="localhost" time="13.721">
+  <properties/>
+  <testcase name="f402_concurrentGoalDeltaWrites_loseZeroIncrements_andCancellationPreservesTerminalState" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="10.152"/>
+  <testcase name="a06_persistenceCoordination_finishAwaitsPendingWritesAndRollsBackOnFailure" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.232"/>
+  <testcase name="f402_launchWritesZeroGoalCredit_abandonedAndZeroAttemptWriteZeroCredit" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.368"/>
+  <testcase name="f401_numberSystem_unansweredSkipBlocked_repeatedSubmitAndFinishPersistStrictlyOnce" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.395"/>
+  <testcase name="f404_repeatedResolution_retryAfterFailure_unresolveReresolve_dashboardSync_andConcurrency" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.289"/>
+  <testcase name="a06_correctAnswerSkipGuard_immediateAndFullExamMistakeOutcomeIsolation" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.166"/>
+  <testcase name="f402_calculator_elapsedTimeRoundingPolicyAndZeroAttemptGuard" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.082"/>
+  <testcase name="f402_legacyPreWp41InProgressAttempt_resumedAndFinishedDoesNotDoubleCredit" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.151"/>
+  <testcase name="f402_faultAfterCommit_transitionsToUnknownAndPreventsDuplicateRetry" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.164"/>
+  <testcase name="f404_bookPracticeCorrectRetry_advancesIntervalStrictlyOnceAndPreservesLastFailedTimestamp" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.332"/>
+  <testcase name="f402_timedMockAndUntimedModesCreditExactDeltasAndReceipts" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.16"/>
+  <testcase name="f402_faultBeforeMutation_allowsSameViewModelRetry_andBlocksUnsafeRetryAfterRecreation" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.16"/>
+  <testcase name="a06_raceAndSessionIsolation_concurrentSubmitFinishAndSupersededSessionGuard" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.177"/>
+  <testcase name="f404_resolvingNonExistentBookMistake_isNoOp_andHistoricalRecordResolvesCleanly" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.073"/>
+  <testcase name="f403_bcsImmediateFeedbackAndFullExam_writeSingleCanonicalKey_preserveLegacyQuizAndIsolateProfiles" classname="com.example.Phase4Wp41IntegrityRegressionTest" time="0.199"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

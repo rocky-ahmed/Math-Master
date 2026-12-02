@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.ApplicationWideScrollRestorationUnitTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:38:14.733Z" hostname="localhost" time="20.82">
+<testsuite name="com.example.ApplicationWideScrollRestorationUnitTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-02T03:32:55.694Z" hostname="localhost" time="22.431">
   <properties/>
-  <testcase name="testScenarioF_BottomNavigationTabsPreserveScrollAndSubTabStateAcrossSwitches" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="10.292"/>
-  <testcase name="testScenarioJ_Full14ModulesAnd31DestinationsLiveMainActivityInteractiveAcceptance" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="8.289"/>
-  <testcase name="testScenarioC_ParentModuleToChildDestinationAndBackRestoresScrollAndContext" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.094"/>
-  <testcase name="testScenarioD_MultiLevelGrandchildNavigationChainRestoresEveryLevelOnBack" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.065"/>
-  <testcase name="testScenarioA_FirstLaunchStartsAllDestinationsAtTopZeroOffset" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.092"/>
-  <testcase name="testScenarioG_InternalModuleTabsPreserveIndependentScrollAndFilters" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.062"/>
-  <testcase name="testScenarioB_HomeToModuleToBackPreservesExactScrollAcrossAll14Modules" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.054"/>
-  <testcase name="testScenarioH_RepeatedNavigationCyclesAndBoundedLruCacheStability" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.074"/>
-  <testcase name="testScenarioI_LiveActivityMultiLevelNavigationTabSwitchingAndRecreation" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="1.004"/>
-  <testcase name="testScenarioE_ParameterizedDestinationsMaintainIndependentScrollStatePerArgumentId" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.059"/>
+  <testcase name="testScenarioF_BottomNavigationTabsPreserveScrollAndSubTabStateAcrossSwitches" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="11.533"/>
+  <testcase name="testScenarioJ_Full14ModulesAnd31DestinationsLiveMainActivityInteractiveAcceptance" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="8.761"/>
+  <testcase name="testScenarioC_ParentModuleToChildDestinationAndBackRestoresScrollAndContext" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.079"/>
+  <testcase name="testScenarioD_MultiLevelGrandchildNavigationChainRestoresEveryLevelOnBack" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.072"/>
+  <testcase name="testScenarioA_FirstLaunchStartsAllDestinationsAtTopZeroOffset" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.062"/>
+  <testcase name="testScenarioG_InternalModuleTabsPreserveIndependentScrollAndFilters" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.094"/>
+  <testcase name="testScenarioB_HomeToModuleToBackPreservesExactScrollAcrossAll14Modules" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.084"/>
+  <testcase name="testScenarioH_RepeatedNavigationCyclesAndBoundedLruCacheStability" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.083"/>
+  <testcase name="testScenarioI_LiveActivityMultiLevelNavigationTabSwitchingAndRecreation" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.859"/>
+  <testcase name="testScenarioE_ParameterizedDestinationsMaintainIndependentScrollStatePerArgumentId" classname="com.example.ApplicationWideScrollRestorationUnitTest" time="0.073"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

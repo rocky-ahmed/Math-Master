@@ -1,0 +1,2 @@
+batch-6/wp41-integrity: exit=0 fresh=True classes=1 tests=15 passed=15 failures=0 errors=0 skipped=0
+TEST-com.example.Phase4Wp41IntegrityRegressionTest.xml: tests=15 passed=15 failures=0 errors=0 skipped=0 time=13.721s ts=2026-12-02T03:45:28.648Z (cmp=OK)

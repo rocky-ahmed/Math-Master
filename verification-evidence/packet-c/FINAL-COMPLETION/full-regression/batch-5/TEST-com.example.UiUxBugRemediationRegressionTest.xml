@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.UiUxBugRemediationRegressionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:39:41.789Z" hostname="localhost" time="2.765">
+<testsuite name="com.example.UiUxBugRemediationRegressionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T03:33:34.090Z" hostname="localhost" time="2.787">
   <properties/>
-  <testcase name="verifyUi010AndA11y001DarkThemeContrastAndTouchTargets" classname="com.example.UiUxBugRemediationRegressionTest" time="0.55"/>
-  <testcase name="verifyUi001To003StudyTimerNoTruncationAndVisibleResetAndProgressRow" classname="com.example.UiUxBugRemediationRegressionTest" time="0.284"/>
-  <testcase name="verifyUi004To006SolverCanonicalOperatorsChipsAndSimultaneousScoping" classname="com.example.UiUxBugRemediationRegressionTest" time="1.6"/>
-  <testcase name="verifyLoc001AndLoc002NoLegacyImageFileNamesOrRoomV7Strings" classname="com.example.UiUxBugRemediationRegressionTest" time="0.088"/>
-  <testcase name="verifyUi007HomeGridCardsEqualRowHeightAndNoTruncation" classname="com.example.UiUxBugRemediationRegressionTest" time="0.234"/>
+  <testcase name="verifyUi010AndA11y001DarkThemeContrastAndTouchTargets" classname="com.example.UiUxBugRemediationRegressionTest" time="0.584"/>
+  <testcase name="verifyUi001To003StudyTimerNoTruncationAndVisibleResetAndProgressRow" classname="com.example.UiUxBugRemediationRegressionTest" time="0.278"/>
+  <testcase name="verifyUi004To006SolverCanonicalOperatorsChipsAndSimultaneousScoping" classname="com.example.UiUxBugRemediationRegressionTest" time="1.57"/>
+  <testcase name="verifyLoc001AndLoc002NoLegacyImageFileNamesOrRoomV7Strings" classname="com.example.UiUxBugRemediationRegressionTest" time="0.105"/>
+  <testcase name="verifyUi007HomeGridCardsEqualRowHeightAndNoTruncation" classname="com.example.UiUxBugRemediationRegressionTest" time="0.238"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

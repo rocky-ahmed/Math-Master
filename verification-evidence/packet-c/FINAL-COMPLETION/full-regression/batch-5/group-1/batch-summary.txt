@@ -1,0 +1,8 @@
+batch-5/group-1: exit=0 fresh=True classes=7 tests=53 passed=53 failures=0 errors=0 skipped=0
+TEST-com.example.ApplicationWideScrollRestorationUnitTest.xml: tests=10 passed=10 failures=0 errors=0 skipped=0 time=22.431s ts=2026-12-02T03:32:55.694Z (cmp=OK)
+TEST-com.example.BookContentProvenanceRegressionTest.xml: tests=12 passed=12 failures=0 errors=0 skipped=0 time=3.55s ts=2026-12-02T03:33:18.167Z (cmp=OK)
+TEST-com.example.HomeNavigationAndOrderingUnitTest.xml: tests=14 passed=14 failures=0 errors=0 skipped=0 time=10.357s ts=2026-12-02T03:33:21.778Z (cmp=OK)
+TEST-com.example.Phase3KeyIsolationAndNavigationTest.xml: tests=4 passed=4 failures=0 errors=0 skipped=0 time=0.432s ts=2026-12-02T03:33:32.140Z (cmp=OK)
+TEST-com.example.PrincipalAuditBug94To97RegressionTest.xml: tests=5 passed=5 failures=0 errors=0 skipped=0 time=1.466s ts=2026-12-02T03:33:32.607Z (cmp=OK)
+TEST-com.example.UiUxBugRemediationRegressionTest.xml: tests=5 passed=5 failures=0 errors=0 skipped=0 time=2.787s ts=2026-12-02T03:33:34.090Z (cmp=OK)
+TEST-com.example.UnknownBookmarkCategoryRegressionTest.xml: tests=3 passed=3 failures=0 errors=0 skipped=0 time=0.632s ts=2026-12-02T03:33:36.888Z (cmp=OK)

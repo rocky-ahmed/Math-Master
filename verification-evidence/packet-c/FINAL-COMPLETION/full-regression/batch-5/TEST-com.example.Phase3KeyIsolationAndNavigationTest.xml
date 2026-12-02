@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.Phase3KeyIsolationAndNavigationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-01T11:39:32.131Z" hostname="localhost" time="0.366">
+<testsuite name="com.example.Phase3KeyIsolationAndNavigationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-02T03:33:32.140Z" hostname="localhost" time="0.432">
   <properties/>
-  <testcase name="setBookSearchQuery_updatesSavedStateHandleWithoutCallingEncodeStack" classname="com.example.Phase3KeyIsolationAndNavigationTest" time="0.05"/>
-  <testcase name="uiContextEntry_distinguishesPresentNullFromAbsent_andEvictsLruAt256" classname="com.example.Phase3KeyIsolationAndNavigationTest" time="0.063"/>
-  <testcase name="screenCodec_measuresSizesAcrossDepths1To200_andNavCompactionPreservesHomeAndTail" classname="com.example.Phase3KeyIsolationAndNavigationTest" time="0.182"/>
-  <testcase name="keyScopedObservation_32Collectors_zeroUnrelatedWakeupsSynchronized" classname="com.example.Phase3KeyIsolationAndNavigationTest" time="0.064"/>
+  <testcase name="setBookSearchQuery_updatesSavedStateHandleWithoutCallingEncodeStack" classname="com.example.Phase3KeyIsolationAndNavigationTest" time="0.079"/>
+  <testcase name="uiContextEntry_distinguishesPresentNullFromAbsent_andEvictsLruAt256" classname="com.example.Phase3KeyIsolationAndNavigationTest" time="0.065"/>
+  <testcase name="screenCodec_measuresSizesAcrossDepths1To200_andNavCompactionPreservesHomeAndTail" classname="com.example.Phase3KeyIsolationAndNavigationTest" time="0.193"/>
+  <testcase name="keyScopedObservation_32Collectors_zeroUnrelatedWakeupsSynchronized" classname="com.example.Phase3KeyIsolationAndNavigationTest" time="0.089"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

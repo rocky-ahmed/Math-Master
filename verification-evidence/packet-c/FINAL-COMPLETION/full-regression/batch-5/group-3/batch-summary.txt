@@ -1,0 +1,2 @@
+batch-5/group-3: exit=0 fresh=True classes=1 tests=8 passed=8 failures=0 errors=0 skipped=0
+TEST-com.example.PacketBStreakAndActivityRegressionTest.xml: tests=8 passed=8 failures=0 errors=0 skipped=0 time=27.696s ts=2026-12-01T18:45:56.721Z (cmp=OK)

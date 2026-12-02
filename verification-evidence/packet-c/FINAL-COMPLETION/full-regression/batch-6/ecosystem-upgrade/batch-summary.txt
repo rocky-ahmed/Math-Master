@@ -1,0 +1,2 @@
+batch-6/ecosystem-upgrade: exit=0 fresh=True classes=1 tests=27 passed=27 failures=0 errors=0 skipped=0
+TEST-com.example.EcosystemUpgradeV7UnitTest.xml: tests=27 passed=27 failures=0 errors=0 skipped=0 time=13.949s ts=2026-12-02T03:37:45.127Z (cmp=OK)

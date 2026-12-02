@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.ExampleRobolectricTest" tests="59" skipped="0" failures="0" errors="0" timestamp="2026-12-02T03:44:14.682Z" hostname="localhost" time="22.311">
+  <properties/>
+  <testcase name="regression BUG-03 BCS exam profile cold-start restoration and BUG-04 bookId lesson progress isolation" classname="com.example.ExampleRobolectricTest" time="10.453"/>
+  <testcase name="verify all 5 priority 3 secondary module upgrades formula calculator solver history visual checks real numbers and bcs mode" classname="com.example.ExampleRobolectricTest" time="0.229"/>
+  <testcase name="verify delayed timer updates do not extend session and remaining time never becomes negative" classname="com.example.ExampleRobolectricTest" time="0.158"/>
+  <testcase name="verify bengali numeral converter" classname="com.example.ExampleRobolectricTest" time="0.052"/>
+  <testcase name="verify interactive quiz modes previous navigation numerical answer and review incorrect" classname="com.example.ExampleRobolectricTest" time="0.188"/>
+  <testcase name="verify color contrast and hex validation" classname="com.example.ExampleRobolectricTest" time="0.072"/>
+  <testcase name="verify exam scoring engine positive negative marking unanswered clamping and 5-state palette" classname="com.example.ExampleRobolectricTest" time="0.071"/>
+  <testcase name="verify quiz question generator" classname="com.example.ExampleRobolectricTest" time="0.05"/>
+  <testcase name="verify mental math timer countdown and completion when time reaches zero" classname="com.example.ExampleRobolectricTest" time="0.095"/>
+  <testcase name="verify mental math scoring, combo multiplier, streak, and duplicate answer prevention" classname="com.example.ExampleRobolectricTest" time="0.114"/>
+  <testcase name="verify BookViewModel navigation search practice and interactive labs" classname="com.example.ExampleRobolectricTest" time="0.237"/>
+  <testcase name="regression BUG-80 Daily Study Goal persists across new calendar days and syncs between Home Timer and Dashboard" classname="com.example.ExampleRobolectricTest" time="0.176"/>
+  <testcase name="verify prime numbers magic code for 1 to 100 and 101 to 200" classname="com.example.ExampleRobolectricTest" time="0.045"/>
+  <testcase name="regression BUG-82 ExamScoringEngine caps unvisited question time to unrecorded remainder and resolves BCS canonical topic IDs" classname="com.example.ExampleRobolectricTest" time="0.056"/>
+  <testcase name="verify full quiz 10 of 10 completion, final score, next quiz, retry, review, and return to quiz list" classname="com.example.ExampleRobolectricTest" time="0.151"/>
+  <testcase name="verify mental math retry, review mode, and setup exit navigation" classname="com.example.ExampleRobolectricTest" time="0.081"/>
+  <testcase name="verify all 12 home modules navigation and stack back-navigation" classname="com.example.ExampleRobolectricTest" time="0.088"/>
+  <testcase name="verify Room migration 4 to 5 preserves existing v4 data and creates all 5 Book tables" classname="com.example.ExampleRobolectricTest" time="0.346"/>
+  <testcase name="verify room migration 3 to 4 preserves v3 data and initializes v4 exam solver and daily goal tables" classname="com.example.ExampleRobolectricTest" time="0.21"/>
+  <testcase name="verify formula library bookmark integration and screen navigation" classname="com.example.ExampleRobolectricTest" time="0.087"/>
+  <testcase name="verify prime numbers count in ranges" classname="com.example.ExampleRobolectricTest" time="0.05"/>
+  <testcase name="verify home dashboard grid layout default configuration and migration" classname="com.example.ExampleRobolectricTest" time="0.075"/>
+  <testcase name="verify math viewmodel creation and streak initialization" classname="com.example.ExampleRobolectricTest" time="0.084"/>
+  <testcase name="verify practice lab retry review mode and category exit navigation" classname="com.example.ExampleRobolectricTest" time="0.067"/>
+  <testcase name="verify algebraic square and cube formulas" classname="com.example.ExampleRobolectricTest" time="0.063"/>
+  <testcase name="regression BUG-84 module exit helpers preserve navigation context snapshot stack" classname="com.example.ExampleRobolectricTest" time="0.105"/>
+  <testcase name="regression BUG-05 Bengali digit normalization in Number System and Primes input parsing" classname="com.example.ExampleRobolectricTest" time="0.078"/>
+  <testcase name="verify quiz session state with partial score 7 of 10" classname="com.example.ExampleRobolectricTest" time="0.117"/>
+  <testcase name="verify BookQuestionEngine covers all 47 chapters 10 question formats 6 practice modes and 3 provenance types" classname="com.example.ExampleRobolectricTest" time="0.057"/>
+  <testcase name="regression BUG-83 unresolving Book mistake syncs unified_mistake_notebook and submitBookPracticeAnswer guards blank input" classname="com.example.ExampleRobolectricTest" time="0.107"/>
+  <testcase name="verify landscape and all screen destinations compose without error" classname="com.example.ExampleRobolectricTest" time="4.25"/>
+  <testcase name="verify division edge cases in mental math - no division by zero, exact integer quotients, positive dividends" classname="com.example.ExampleRobolectricTest" time="0.063"/>
+  <testcase name="verify squares and cubes from 1 to 20" classname="com.example.ExampleRobolectricTest" time="0.064"/>
+  <testcase name="verify app name resource" classname="com.example.ExampleRobolectricTest" time="0.046"/>
+  <testcase name="verify multiplication tables 1 to 40 in 4 ranges" classname="com.example.ExampleRobolectricTest" time="0.049"/>
+  <testcase name="verify full end to end persistence across application restart for bookmark quiz practice formula and customization" classname="com.example.ExampleRobolectricTest" time="0.955"/>
+  <testcase name="verify customization state and persistence" classname="com.example.ExampleRobolectricTest" time="0.091"/>
+  <testcase name="verify practice lab session execution answer checking duplicate submit protection and completion stats" classname="com.example.ExampleRobolectricTest" time="0.081"/>
+  <testcase name="adversarial Visual Math 2_0 duplicate checkpoint guard and 24-bit EGL depth fallback" classname="com.example.ExampleRobolectricTest" time="0.084"/>
+  <testcase name="test50thBcsSyllabusVersionSwitchingAndProvenanceAudit" classname="com.example.ExampleRobolectricTest" time="0.077"/>
+  <testcase name="verify upgraded formula library 12 categories validation search and related formulas" classname="com.example.ExampleRobolectricTest" time="0.053"/>
+  <testcase name="verify learning analytics engine separated kpis confidence weighted topic mastery and daily goals" classname="com.example.ExampleRobolectricTest" time="0.101"/>
+  <testcase name="verify practice lab hint system unlimited mode adaptive difficulty and keypad input" classname="com.example.ExampleRobolectricTest" time="0.093"/>
+  <testcase name="verify mental math arithmetic correctness across all 6 categories and 3 difficulties" classname="com.example.ExampleRobolectricTest" time="0.079"/>
+  <testcase name="verify all 9 mental math challenge modes and all 6 interactive quiz modes execute end to end" classname="com.example.ExampleRobolectricTest" time="0.107"/>
+  <testcase name="regression BUG-01 book mistake spaced revision id normalization and unresolve toggle" classname="com.example.ExampleRobolectricTest" time="0.059"/>
+  <testcase name="verify practice lab true false format keypad retry incorrect and tutor bengali input" classname="com.example.ExampleRobolectricTest" time="0.059"/>
+  <testcase name="verify Room v2 to v3 migration preserves populated v2 bookmarks quiz_scores user_progress and supports v3 tables" classname="com.example.ExampleRobolectricTest" time="0.195"/>
+  <testcase name="verify NCTB chapter page boundaries are continuous and non-overlapping across all 47 chapters and all 12 labs compute accurate math" classname="com.example.ExampleRobolectricTest" time="0.081"/>
+  <testcase name="verify MainActivity launches without crash" classname="com.example.ExampleRobolectricTest" time="0.236"/>
+  <testcase name="verify practice lab generates mathematically valid questions for all 8 categories across all 3 difficulty levels" classname="com.example.ExampleRobolectricTest" time="0.122"/>
+  <testcase name="verify all 4 NCTB books and 47 chapters structure and exact Bengali chapter titles" classname="com.example.ExampleRobolectricTest" time="0.048"/>
+  <testcase name="verify formula library categorizes math formulas in algebra geometry and calculus in bengali" classname="com.example.ExampleRobolectricTest" time="0.035"/>
+  <testcase name="regression BUG-81 Study Timer 2_0 midnight date rollover resets daily counters cleanly" classname="com.example.ExampleRobolectricTest" time="0.523"/>
+  <testcase name="verify Room migration 5 to 6 preserves v5 data and creates all 3 BCS tables" classname="com.example.ExampleRobolectricTest" time="0.049"/>
+  <testcase name="verify all customization options and categories reset" classname="com.example.ExampleRobolectricTest" time="0.061"/>
+  <testcase name="verify examination center full lifecycle palette navigation review marking clear answer and confirmation" classname="com.example.ExampleRobolectricTest" time="0.061"/>
+  <testcase name="regression BUG-02 bookmarks routing for BOOK_PAGE, BCS_PREP, and book_formula items" classname="com.example.ExampleRobolectricTest" time="0.101"/>
+  <testcase name="verify theme mode persistence across ViewModel instances" classname="com.example.ExampleRobolectricTest" time="0.1"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

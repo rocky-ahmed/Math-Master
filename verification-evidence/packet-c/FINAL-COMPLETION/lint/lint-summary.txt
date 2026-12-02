@@ -1,0 +1,28 @@
+=== LINT DEBUG ===
+Total issues: 73
+Severities: {'Warning': 73}
+Errors/Fatal count: 0
+NewApi count: 0
+  Warning: AndroidGradlePluginVersion = 2
+  Warning: ApplySharedPref = 1
+  Warning: DefaultLocale = 5
+  Warning: GradleDependency = 23
+  Warning: IconLauncherShape = 5
+  Warning: NewerVersionAvailable = 9
+  Warning: RedundantLabel = 1
+  Warning: UnusedResources = 8
+  Warning: UseKtx = 19
+=== LINT RELEASE ===
+Total issues: 73
+Severities: {'Warning': 73}
+Errors/Fatal count: 0
+NewApi count: 0
+  Warning: AndroidGradlePluginVersion = 2
+  Warning: ApplySharedPref = 1
+  Warning: DefaultLocale = 5
+  Warning: GradleDependency = 23
+  Warning: IconLauncherShape = 5
+  Warning: NewerVersionAvailable = 9
+  Warning: RedundantLabel = 1
+  Warning: UnusedResources = 8
+  Warning: UseKtx = 19

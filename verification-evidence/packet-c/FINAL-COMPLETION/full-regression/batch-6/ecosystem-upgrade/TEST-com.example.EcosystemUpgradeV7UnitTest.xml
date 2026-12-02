@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.EcosystemUpgradeV7UnitTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-02T03:37:45.127Z" hostname="localhost" time="13.949">
+  <properties/>
+  <testcase name="roomMigration6To7_preservesAll17ExistingV6TablesAndPopulatedData_andSupportsNewV7Tables" classname="com.example.EcosystemUpgradeV7UnitTest" time="9.649"/>
+  <testcase name="auditDefectFixes_numericalKeypadScoring_fullExamTypedPersistence_bcsImmediateFeedback_andPdfResolver" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.772"/>
+  <testcase name="adversarialAudit_bug49AndBug52_timerResumeUnder30SecondsAndNumericalSelectionIsolation" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.147"/>
+  <testcase name="adversarialAudit_bug35_pdfRenderCacheAndSynchronizedOfflinePdfExtraction" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.133"/>
+  <testcase name="module05_formulaLibrary_supportsTrackFilteringAndBdmoNumberTheoryFormulas" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.081"/>
+  <testcase name="adversarialAudit_bug29_dotlessUnitSuffixesAndMixedFractionEquivalence" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.057"/>
+  <testcase name="auditRegression_bug19_and_bug20_formulaLibraryBookmarkDeepLinkAndBcsRawTopicDeduplication" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.119"/>
+  <testcase name="auditRegression_bug21_bcsMultiProfileMistakeResolutionAndDeletion" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.106"/>
+  <testcase name="releaseCandidate_phaseD_all4PdfAssets894PagesAnd47Chapters" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.301"/>
+  <testcase name="auditRegression_bug15_reviewIncorrectExcludesUnansweredQuestions" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.112"/>
+  <testcase name="auditRegression_bug16_numericalQuestionTypeStrictValidationAcrossAllTopicsAndPresets" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.129"/>
+  <testcase name="sharedMathEngine_handlesNormalBoundaryOverflowAndExceptionalInputs" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.078"/>
+  <testcase name="module06To08_practiceLabMentalMathAndNumberSystem_verifyAllNewFeatures" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.065"/>
+  <testcase name="auditRegression_bug23_bug25_bug26_streakTrackingKpiDeduplicationAndBookTextEquivalence" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.103"/>
+  <testcase name="adversarialAudit_bug31_and_bug32_crossTableMistakeSyncAndResolution" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.115"/>
+  <testcase name="bug36_homeScreenScrollPositionAndOffsetRestoredAfterModuleNavigationDisposal" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.184"/>
+  <testcase name="releaseCandidate_phaseC_populatedRoomV1ToV9MigrationAndPragma" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.177"/>
+  <testcase name="auditRegression_bug17_numberSystemPracticeSupportsAllThreeInputFormatsAndKeypadValidation" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.065"/>
+  <testcase name="auditRegression_bug22_bookPracticeBidirectionalNavigationPreservesStateAndPreventsScoreDoubleCounting" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.116"/>
+  <testcase name="protectedModules01To04_preserveExactModelsDataAndHomeGridPositions" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.118"/>
+  <testcase name="auditRegression_phaseF_roomDatabaseV9All20EntityTablesVerified" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.055"/>
+  <testcase name="auditRegression_bug14_untimedPracticeAndNonTimedQuizTrackElapsedTimeWithoutAutoSubmit" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.083"/>
+  <testcase name="module09To14_solverVisualQuizzesDashboardBcsAndBook_verifyEndToEndIntegration" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.118"/>
+  <testcase name="adversarialAudit_bug33_and_bug34_unsubmittedDraftPreservationAndSkippedWeakTopics" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.07"/>
+  <testcase name="adversarialAudit_bug30_parenthesizedDistributiveAlgebraicSimplification" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.035"/>
+  <testcase name="releaseCandidate_phaseB_examEngineAndBcsAttribution" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.103"/>
+  <testcase name="adversarialAudit_bug48_pairedExamDeletionCollisionAndInProgressDiscardSafety" classname="com.example.EcosystemUpgradeV7UnitTest" time="0.125"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

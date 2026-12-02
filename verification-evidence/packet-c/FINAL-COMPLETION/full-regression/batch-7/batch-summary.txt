@@ -1,0 +1,2 @@
+batch-7: exit=0 fresh=True classes=1 tests=59 passed=59 failures=0 errors=0 skipped=0
+TEST-com.example.ExampleRobolectricTest.xml: tests=59 passed=59 failures=0 errors=0 skipped=0 time=22.311s ts=2026-12-02T03:44:14.682Z (cmp=OK)
